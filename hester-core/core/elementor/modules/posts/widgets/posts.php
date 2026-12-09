@@ -2549,7 +2549,8 @@ class Posts extends Base_Widget {
 		}
 
 		if ( $show_comments ) {
-			$comments_text = sprintf( _n( '%s Comment', '%s Comments', get_comments_number(), 'hester-core' ), number_format_i18n( get_comments_number() ) );
+			/* translators: %s: number of comments. */
+				$comments_text = sprintf( _n( '%s Comment', '%s Comments', get_comments_number(), 'hester-core' ), number_format_i18n( get_comments_number() ) );
 			$comments_link = get_comments_link( get_the_ID() );
 
 			if ( ! empty( $comments_link ) ) {
@@ -2612,13 +2613,14 @@ class Posts extends Base_Widget {
 	 * @return array
 	 */
 	private function get_pagination_add_args() {
-		if ( empty( $_GET ) || ! is_array( $_GET ) ) {
+		// Read-only: carries the current page's query args into pagination links.
+		if ( empty( $_GET ) || ! is_array( $_GET ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			return array();
 		}
 
 		$allowed = array();
 
-		foreach ( wp_unslash( $_GET ) as $key => $value ) {
+		foreach ( wp_unslash( $_GET ) as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$key = sanitize_key( $key );
 
 			if ( '' === $key || in_array( $key, array( 'paged', 'page' ), true ) ) {
@@ -2679,7 +2681,7 @@ class Posts extends Base_Widget {
 		if ( in_array( $pagination_type, array( 'load_more_on_click', 'load_more_infinite_scroll' ), true ) ) {
 			$classes = 'hester-posts__load-more hester-posts__load-more--' . esc_attr( $pagination_type );
 
-			echo '<div class="' . $classes . '" data-next-url="' . esc_url( $next_page_url ) . '" aria-live="polite" aria-busy="false">';
+			echo '<div class="' . esc_attr( $classes ) . '" data-next-url="' . esc_url( $next_page_url ) . '" aria-live="polite" aria-busy="false">';
 
 			if ( 'load_more_on_click' === $pagination_type && $next_page_url ) {
 				echo '<a class="hester-posts__load-more-button" href="' . esc_url( $next_page_url ) . '">';
@@ -2695,8 +2697,7 @@ class Posts extends Base_Widget {
 			}
 
 			if ( '' !== $no_more_text ) {
-				$visible = $next_page_url ? ' style="display:none;"' : '';
-				echo '<div class="hester-posts__load-more-message"' . $visible . '>' . esc_html( $no_more_text ) . '</div>';
+				echo '<div class="hester-posts__load-more-message"' . ( $next_page_url ? ' style="display:none;"' : '' ) . '>' . esc_html( $no_more_text ) . '</div>';
 			}
 
 			echo '</div>';
@@ -2756,7 +2757,6 @@ class Posts extends Base_Widget {
 		$auto_align_buttons      = 'yes' === ( $settings['read_more_alignment'] ?? 'no' );
 		$excerpt_len             = isset( $settings['excerpt_length'] ) ? absint( $settings['excerpt_length'] ) : 18;
 		$button_text             = ! empty( $settings['readmore_text'] ) ? $settings['readmore_text'] : __( 'Read More', 'hester-core' );
-		$link_attrs              = $open_new_tab ? ' target="_blank" rel="noopener"' : '';
 		$masonry                 = 'yes' === ( $settings['masonry'] ?? 'no' );
 		$hover_effect            = ! empty( $settings['image_hover_effect'] ) && in_array( $settings['image_hover_effect'], array( 'none', 'zoom', 'overlay' ), true ) ? $settings['image_hover_effect'] : 'none';
 		$show_badges             = 'yes' === ( $settings['show_badges'] ?? 'no' );
@@ -2801,8 +2801,8 @@ class Posts extends Base_Widget {
 			if ( $show_media ) {
 				echo '<div class="hester-posts__media">';
 				if ( $has_thumb ) {
-					echo '<a class="hester-posts__thumbnail" href="' . esc_url( get_permalink() ) . '" aria-label="' . esc_attr( get_the_title() ) . '"' . $link_attrs . '>';
-					echo $thumbnail;
+					echo '<a class="hester-posts__thumbnail" href="' . esc_url( get_permalink() ) . '" aria-label="' . esc_attr( get_the_title() ) . '"' . ( $open_new_tab ? ' target="_blank" rel="noopener"' : '' ) . '>';
+					echo wp_kses_post( $thumbnail );
 					echo '</a>';
 				}
 				if ( $show_badges ) {
@@ -2823,7 +2823,7 @@ class Posts extends Base_Widget {
 
 			if ( $show_title ) {
 				echo '<' . esc_html( $title_tag ) . ' class="hester-posts__title">';
-				echo '<a href="' . esc_url( get_permalink() ) . '"' . $link_attrs . '>' . esc_html( get_the_title() ) . '</a>';
+				echo '<a href="' . esc_url( get_permalink() ) . '"' . ( $open_new_tab ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( get_the_title() ) . '</a>';
 				echo '</' . esc_html( $title_tag ) . '>';
 			}
 
@@ -2843,7 +2843,7 @@ class Posts extends Base_Widget {
 			}
 
 			if ( 'full_content' !== $skin && $show_button && '' !== $button_text ) {
-				echo '<a class="hester-posts__button elementor-button" href="' . esc_url( get_permalink() ) . '"' . $link_attrs . '>' . esc_html( $button_text ) . '</a>';
+				echo '<a class="hester-posts__button elementor-button" href="' . esc_url( get_permalink() ) . '"' . ( $open_new_tab ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( $button_text ) . '</a>';
 			}
 
 			echo '</div>';

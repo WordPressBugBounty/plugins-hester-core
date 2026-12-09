@@ -603,12 +603,12 @@ class Off_Canvas extends Base_Widget {
 
 		$this->add_render_attribute( 'off-canvas-overlay', 'class', 'hester-off-canvas-overlay' ); ?>
 
-		<div <?php echo $this->get_render_attribute_string( 'button-wrap' ); ?>>
-			<a <?php echo $this->get_render_attribute_string( 'button' ); ?>>
+		<div <?php $this->print_render_attribute_string( 'button-wrap' ); ?>>
+			<a <?php $this->print_render_attribute_string( 'button' ); ?>>
 				<?php
 				if ( ! empty( $settings['icon'] ) && 'left' == $settings['icon_align'] ) {
 					?>
-					<span <?php echo $this->get_render_attribute_string( 'icon-align' ); ?>>
+					<span <?php $this->print_render_attribute_string( 'icon-align' ); ?>>
 						<?php \Elementor\Icons_Manager::render_icon( $settings['icon'], array( 'aria-hidden' => 'true' ) ); ?>
 					</span>
 					<?php
@@ -620,7 +620,7 @@ class Off_Canvas extends Base_Widget {
 				<?php
 				if ( ! empty( $settings['icon'] ) && 'right' == $settings['icon_align'] ) {
 					?>
-					<span <?php echo $this->get_render_attribute_string( 'icon-align' ); ?>>
+					<span <?php $this->print_render_attribute_string( 'icon-align' ); ?>>
 						<?php \Elementor\Icons_Manager::render_icon( $settings['icon'], array( 'aria-hidden' => 'true' ) ); ?>
 					</span>
 					<?php
@@ -629,12 +629,12 @@ class Off_Canvas extends Base_Widget {
 			</a>
 		</div>
 		
-		<div <?php echo $this->get_render_attribute_string( 'off-canvas' ); ?>>
-			<div <?php echo $this->get_render_attribute_string( 'off-canvas-sidebar' ); ?>>
+		<div <?php $this->print_render_attribute_string( 'off-canvas' ); ?>>
+			<div <?php $this->print_render_attribute_string( 'off-canvas-sidebar' ); ?>>
 				<?php
 				if ( $settings['off_canvas_close_button'] ) {
 					?>
-					<button <?php echo $this->get_render_attribute_string( 'off-canvas-close' ); ?>>
+					<button <?php $this->print_render_attribute_string( 'off-canvas-close' ); ?>>
 						<svg width="14" height="14" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" xml:space="preserve">
 							<path d="M505.943,6.058c-8.077-8.077-21.172-8.077-29.249,0L6.058,476.693c-8.077,8.077-8.077,21.172,0,29.249
 								C10.096,509.982,15.39,512,20.683,512c5.293,0,10.586-2.019,14.625-6.059L505.943,35.306
@@ -651,7 +651,7 @@ class Off_Canvas extends Base_Widget {
 						dynamic_sidebar( $settings['sidebars'] );
 					} elseif ( 'template' == $source
 						&& ( '0' != $settings['templates'] && ! empty( $settings['templates'] ) ) ) {
-						echo Plugin::instance()->frontend->get_builder_content_for_display( $settings['templates'] );
+						echo Plugin::instance()->frontend->get_builder_content_for_display( $settings['templates'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor renders and escapes its own template.
 					}
 				}
 				?>
@@ -659,7 +659,7 @@ class Off_Canvas extends Base_Widget {
 			<?php
 			if ( $settings['off_canvas_overlay'] ) {
 				?>
-				<div <?php echo $this->get_render_attribute_string( 'off-canvas-overlay' ); ?>></div>
+				<div <?php $this->print_render_attribute_string( 'off-canvas-overlay' ); ?>></div>
 				<?php
 			}
 			?>

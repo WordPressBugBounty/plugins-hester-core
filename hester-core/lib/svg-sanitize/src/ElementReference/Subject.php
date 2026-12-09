@@ -50,7 +50,7 @@ class Subject {
 	 */
 	public function hasInfiniteLoop( array $subjects = array(), $level = 1 ) {
 		if ( $level > $this->useNestingLimit ) {
-			throw new \HesterCoreVendor\enshrined\svgSanitize\Exceptions\NestingException( 'Nesting level too high, aborting', 1570713498, null, $this->getElement() );
+			throw new \HesterCoreVendor\enshrined\svgSanitize\Exceptions\NestingException( 'Nesting level too high, aborting', 1570713498, null, $this->getElement() ); // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- A fixed message, caught by the sanitizer.
 		}
 		if ( in_array( $this, $subjects, \true ) ) {
 			return \true;

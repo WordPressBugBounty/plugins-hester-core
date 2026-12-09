@@ -152,12 +152,12 @@ class Hester_Core_Social_Links_Widget extends WP_Widget {
 			</p>
 
 			<p>	
-				<label for="<?php echo $this->get_field_id( 'nav_menu' ); ?>">
-					<?php _ex( 'Menu:', 'Widget', 'hester-core' ); ?>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'nav_menu' ) ); ?>">
+					<?php echo esc_html_x( 'Menu:', 'Widget', 'hester-core' ); ?>
 				</label>
 
 				<select id="<?php echo esc_attr( $this->get_field_id( 'nav_menu' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'nav_menu' ) ); ?>">
-					<option value="0"><?php _ex( '&mdash; Select &mdash;', 'Widget', 'hester-core' ); ?></option>
+					<option value="0"><?php echo esc_html_x( '&mdash; Select &mdash;', 'Widget', 'hester-core' ); ?></option>
 					
 					<?php if ( ! empty( $menus ) ) { ?>
 						<?php foreach ( $menus as $menu ) { ?>
@@ -170,38 +170,38 @@ class Hester_Core_Social_Links_Widget extends WP_Widget {
 			</p>
 
 			<p>	
-				<label for="<?php echo $this->get_field_id( 'style' ); ?>">
-					<?php _ex( 'Style:', 'Widget', 'hester-core' ); ?>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'style' ) ); ?>">
+					<?php echo esc_html_x( 'Style:', 'Widget', 'hester-core' ); ?>
 				</label>
 
 				<select id="<?php echo esc_attr( $this->get_field_id( 'style' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'style' ) ); ?>">
-					<option value="minimal" <?php selected( $instance['style'], 'minimal' ); ?>><?php _ex( 'Minimal', 'Widget', 'hester-core' ); ?></option>
-					<option value="rounded" <?php selected( $instance['style'], 'rounded' ); ?>><?php _ex( 'Rounded', 'Widget', 'hester-core' ); ?></option>
+					<option value="minimal" <?php selected( $instance['style'], 'minimal' ); ?>><?php echo esc_html_x( 'Minimal', 'Widget', 'hester-core' ); ?></option>
+					<option value="rounded" <?php selected( $instance['style'], 'rounded' ); ?>><?php echo esc_html_x( 'Rounded', 'Widget', 'hester-core' ); ?></option>
 				</select>
 			</p>
 
 			<p>	
 				<label for="<?php echo esc_attr( $this->get_field_id( 'style' ) ); ?>">
-					<?php _ex( 'Align:', 'Widget', 'hester-core' ); ?>
+					<?php echo esc_html_x( 'Align:', 'Widget', 'hester-core' ); ?>
 				</label>
 
 				<select id="<?php echo esc_attr( $this->get_field_id( 'align' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'align' ) ); ?>">
-					<option value="hester-flex-justify-start" <?php selected( $instance['align'], 'hester-flex-justify-start' ); ?>><?php _ex( 'Left', 'Widget', 'hester-core' ); ?></option>
-					<option value="hester-flex-justify-center" <?php selected( $instance['align'], 'hester-flex-justify-center' ); ?>><?php _ex( 'Center', 'Widget', 'hester-core' ); ?></option>
-					<option value="hester-flex-justify-end" <?php selected( $instance['align'], 'hester-flex-justify-end' ); ?>><?php _ex( 'Right', 'Widget', 'hester-core' ); ?></option>
+					<option value="hester-flex-justify-start" <?php selected( $instance['align'], 'hester-flex-justify-start' ); ?>><?php echo esc_html_x( 'Left', 'Widget', 'hester-core' ); ?></option>
+					<option value="hester-flex-justify-center" <?php selected( $instance['align'], 'hester-flex-justify-center' ); ?>><?php echo esc_html_x( 'Center', 'Widget', 'hester-core' ); ?></option>
+					<option value="hester-flex-justify-end" <?php selected( $instance['align'], 'hester-flex-justify-end' ); ?>><?php echo esc_html_x( 'Right', 'Widget', 'hester-core' ); ?></option>
 				</select>
 			</p>
 
 			<p>	
 				<label for="<?php echo esc_attr( $this->get_field_id( 'size' ) ); ?>">
-					<?php _ex( 'Size:', 'Widget', 'hester-core' ); ?>
+					<?php echo esc_html_x( 'Size:', 'Widget', 'hester-core' ); ?>
 				</label>
 
-				<select id="<?php echo esc_attr( $this->get_field_id( 'size' ) ); ?>" name="<?php echo $this->get_field_name( 'size' ); ?>">
-					<option value="hester-small" <?php selected( $instance['size'], 'hester-small' ); ?>><?php _ex( 'Small', 'Widget', 'hester-core' ); ?></option>
-					<option value="hester-standard" <?php selected( $instance['size'], 'hester-standard' ); ?>><?php _ex( 'Standard', 'Widget', 'hester-core' ); ?></option>
-					<option value="hester-large" <?php selected( $instance['size'], 'hester-large' ); ?>><?php _ex( 'Large', 'Widget', 'hester-core' ); ?></option>
-					<option value="hester-xlarge" <?php selected( $instance['size'], 'hester-xlarge' ); ?>><?php _ex( 'Extra Large', 'Widget', 'hester-core' ); ?></option>
+				<select id="<?php echo esc_attr( $this->get_field_id( 'size' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'size' ) ); ?>">
+					<option value="hester-small" <?php selected( $instance['size'], 'hester-small' ); ?>><?php echo esc_html_x( 'Small', 'Widget', 'hester-core' ); ?></option>
+					<option value="hester-standard" <?php selected( $instance['size'], 'hester-standard' ); ?>><?php echo esc_html_x( 'Standard', 'Widget', 'hester-core' ); ?></option>
+					<option value="hester-large" <?php selected( $instance['size'], 'hester-large' ); ?>><?php echo esc_html_x( 'Large', 'Widget', 'hester-core' ); ?></option>
+					<option value="hester-xlarge" <?php selected( $instance['size'], 'hester-xlarge' ); ?>><?php echo esc_html_x( 'Extra Large', 'Widget', 'hester-core' ); ?></option>
 				</select>
 			</p>
 

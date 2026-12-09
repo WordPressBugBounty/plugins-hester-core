@@ -134,14 +134,14 @@ class Plugin {
 	 * Cloning is forbidden
 	 */
 	public function __clone() {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'hester-core' ), '1.0.0' );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'hester-core' ), '1.0.0' );
 	}
 
 	/**
 	 * Unserializing is forbidden
 	 */
 	public function __wakeup() {
-		_doing_it_wrong( __FUNCTION__, __( 'Cheatin&#8217; huh?', 'hester-core' ), '1.0.0' );
+		_doing_it_wrong( __FUNCTION__, esc_html__( 'Cheatin&#8217; huh?', 'hester-core' ), '1.0.0' );
 	}
 }
 

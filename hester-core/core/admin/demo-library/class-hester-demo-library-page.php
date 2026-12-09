@@ -134,7 +134,7 @@ final class Hester_Demo_Library_Page {
 						$cats = array_values( array_unique( $templateCatArray ) );
 						for ( $i = 0; $i < count( $cats ); $i++ ) {
 							?>
-							<li><a href="#" data-category="<?php echo esc_attr( $cats[ $i ] ); ?>"><?php echo ucfirst( $cats[ $i ] ); ?></a></li>
+							<li><a href="#" data-category="<?php echo esc_attr( $cats[ $i ] ); ?>"><?php echo esc_html( ucfirst( $cats[ $i ] ) ); ?></a></li>
 							<?php
 						}
 					} else {
@@ -366,7 +366,7 @@ final class Hester_Demo_Library_Page {
 						<div class="footer-import-button-wrap">
 
 							<# if(data.pro && !data.is_pro && !data.pro_plugin_active) { #>
-								<a class="hester-btn primary btn-small" href="{{ data.upgrade_to_pro }}" target="_blank" aria-label="<?php esc_attr_e( 'Upgrade to pro', 'hester-core' ); ?> {{data.name}}"><?php esc_html_e( 'Upgrade to pro', 'hester-core' ); ?></a>
+								<a class="hester-btn primary large-button" href="{{ data.upgrade_to_pro }}" target="_blank" aria-label="<?php esc_attr_e( 'Upgrade to pro', 'hester-core' ); ?> {{data.name}}"><?php esc_html_e( 'Upgrade to pro', 'hester-core' ); ?></a>
 							<# } else { #>
 
 							<a class="hester-btn primary large-button hide-if-no-customize hester-demo-import" href="#" disabled="disabled">

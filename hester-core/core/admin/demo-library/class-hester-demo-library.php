@@ -150,10 +150,12 @@ final class Hester_Demo_Library {
 				'importCompleted'     => __( 'All Done! Visit Site', 'hester-core' ),
 				'importFailed'        => __( 'Import Failed!', 'hester-core' ),
 				'importingCustomizer' => __( 'Importing Customizer...', 'hester-core' ),
+				'importingMedia'      => __( 'Importing Media...', 'hester-core' ),
 				'importingContent'    => __( 'Importing Content...', 'hester-core' ),
 				'importingWPForms'    => __( 'Importing WPForms...', 'hester-core' ),
 				'importingOptions'    => __( 'Importing Options...', 'hester-core' ),
 				'importingWidgets'    => __( 'Importing Widgets...', 'hester-core' ),
+				'finishing'           => __( 'Finishing...', 'hester-core' ),
 				'preview'             => __( 'Preview', 'hester-core' ),
 				'preparing'           => __( 'Preparing Data...', 'hester-core' ),
 				'noResultsFound'      => __( 'No results found', 'hester-core' ),
@@ -263,7 +265,7 @@ final class Hester_Demo_Library {
 				// Add solution if it's server-side (5xx errors)
 				$solution = '';
 				if ( preg_match( '/^5\d{2}$/', $error_code ) ) {
-					$solution = __( 'This looks like a server-side problem. Please contact your hosting provider to resolve the issue.', 'textdomain' );
+					$solution = __( 'This looks like a server-side problem. Please contact your hosting provider to resolve the issue.', 'hester-core' );
 				}
 
 				// Store as an object in JSON (so JS can use both parts easily)
@@ -333,7 +335,7 @@ final class Hester_Demo_Library {
 	public function refresh_templates() {
 
 		// Security check.
-		if ( ! isset( $_GET['hester_core_nonce'] ) || ! wp_verify_nonce( $_GET['hester_core_nonce'], 'refresh_templates' ) ) {
+		if ( ! isset( $_GET['hester_core_nonce'] ) || ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['hester_core_nonce'] ) ), 'refresh_templates' ) ) {
 			return;
 		}
 
@@ -409,8 +411,9 @@ final class Hester_Demo_Library {
 	 */
 	public function required_plugins( $template ) {
 
-		if ( ! isset( $template['plugins'] ) ) {
-			return;
+		// The demo API sends `false` when a demo needs no plugins.
+		if ( empty( $template['plugins'] ) || ! is_array( $template['plugins'] ) ) {
+			return array();
 		}
 
 		$theme_name              = hester_core()->theme_name;

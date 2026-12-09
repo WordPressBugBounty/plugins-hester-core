@@ -1,23 +1,40 @@
-# Copyright (C) 2021 Hester Core
-# This file is distributed under the same license as the Hester Core package.
-#, fuzzy
+# Copyright (C) 2026 Peregrine Themes
+# This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Hester Core\n"
-"POT-Creation-Date: \n"
-"PO-Revision-Date: \n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"Project-Id-Version: Hester Core 1.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/hester-core\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Poedit-Basepath: ..\n"
-"X-Poedit-KeywordsList: __;_e;_ex:1,2c;_n:1,2;_n_noop:1,2;_nx:1,2,4c;_nx_noop:1,2,3c;_x:1,2c;esc_attr__;esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c\n"
-"X-Poedit-SourceCharset: UTF-8\n"
-"X-Generator: Poedit 3.9\n"
-"X-Poedit-SearchPath-0: .\n"
-"X-Poedit-SearchPathExcluded-0: *.js\n"
+"POT-Creation-Date: 2026-12-09T21:47:31+05:30\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.11.0\n"
+"X-Domain: hester-core\n"
+
+#. Plugin Name of the plugin
+#: hester-core.php
+#: core/elementor/plugin.php:127
+msgid "Hester Core"
+msgstr ""
+
+#. Description of the plugin
+#: hester-core.php
+msgid "The official companion plugin for Peregrine Themes. Adds widgets, customization options, Elementor widgets, and demo import features."
+msgstr ""
+
+#. Author of the plugin
+#: hester-core.php
+#: hester-core.php:390
+msgid "Peregrine Themes"
+msgstr ""
+
+#. Author URI of the plugin
+#: hester-core.php
+msgid "https://peregrine-themes.com"
+msgstr ""
 
 #: core/admin/class-hester-core-admin.php:129
 msgid "Hester"
@@ -60,7 +77,7 @@ msgid "This SVG file contains unsafe content."
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-importer.php:106
-#: core/admin/demo-library/class-hester-demo-library.php:362
+#: core/admin/demo-library/class-hester-demo-library.php:364
 msgid "You do not have permission to import a demo."
 msgstr ""
 
@@ -68,84 +85,92 @@ msgstr ""
 msgid "Import step not specified."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:118
-#, php-format
+#. translators: %s is import step.
+#: core/admin/demo-library/class-hester-demo-importer.php:131
 msgid "Missing import step function: %s"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:160
+#: core/admin/demo-library/class-hester-demo-importer.php:136
+msgid "You do not have permission to activate plugins."
+msgstr ""
+
+#: core/admin/demo-library/class-hester-demo-importer.php:178
 msgid "Missing Demo ID"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:216
+#: core/admin/demo-library/class-hester-demo-importer.php:296
 msgid "Can not retrieve class-customizer-import-export.php"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:264
-#: core/admin/demo-library/class-hester-demo-importer.php:285
-#, php-format
+#. translators: %s is import file name.
+#: core/admin/demo-library/class-hester-demo-importer.php:344
+#: core/admin/demo-library/class-hester-demo-importer.php:365
 msgid "Import file “%s” not found."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:301
-#, php-format
+#. translators: %s is import file name.
+#: core/admin/demo-library/class-hester-demo-importer.php:381
 msgid "Import file “%s” is empty."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:355
+#: core/admin/demo-library/class-hester-demo-importer.php:435
 msgid "Can not retrieve class-widgets-import-export.php"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:408
+#: core/admin/demo-library/class-hester-demo-importer.php:528
+msgid "Can not retrieve import.php"
+msgstr ""
+
+#: core/admin/demo-library/class-hester-demo-importer.php:542
 msgid "Can not retrieve class-wp-importer.php"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:419
+#: core/admin/demo-library/class-hester-demo-importer.php:553
 msgid "Can not retrieve wordpress-importer.php"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:432
+#: core/admin/demo-library/class-hester-demo-importer.php:580
 msgid "Sample data file appears corrupt or can not be accessed."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:478
+#: core/admin/demo-library/class-hester-demo-importer.php:635
 msgid "Options import failed."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:481
-#, php-format
+#. translators: %s is import file name.
+#: core/admin/demo-library/class-hester-demo-importer.php:638
 msgid "Options import failed. Import file “%s” not found."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:496
+#: core/admin/demo-library/class-hester-demo-importer.php:653
 msgid "Options empty."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:507
-#: core/admin/demo-library/class-hester-demo-importer.php:554
+#: core/admin/demo-library/class-hester-demo-importer.php:664
+#: core/admin/demo-library/class-hester-demo-importer.php:711
 msgid "Can not retrieve class-options-import-export.php"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:710
-#, php-format
+#. translators: %1$s is remote file name
+#: core/admin/demo-library/class-hester-demo-importer.php:872
 msgid "Could not download remote file: %1$s"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:741
-#, php-format
+#. translators: 1: is remote file name, 2: is error code.
+#: core/admin/demo-library/class-hester-demo-importer.php:903
 msgid "Could not download remote file: %1$s. Error code: %2$s"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:796
+#: core/admin/demo-library/class-hester-demo-importer.php:960
 msgid "Plugin activation error"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:803
+#: core/admin/demo-library/class-hester-demo-importer.php:967
 msgid "Hester theme not active"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-importer.php:963
-#: core/cli/commands/class-cli-import.php:204
+#: core/admin/demo-library/class-hester-demo-importer.php:1132
+#: core/cli/commands/class-cli-import.php:258
 msgid "Upload folder not writable."
 msgstr ""
 
@@ -222,7 +247,7 @@ msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library-page.php:223
 #: core/admin/demo-library/class-hester-demo-library-page.php:405
-#: core/admin/demo-library/class-hester-demo-library.php:157
+#: core/admin/demo-library/class-hester-demo-library.php:159
 #: core/admin/theme-library/class-hester-theme-library-page.php:178
 #: core/admin/theme-library/class-hester-theme-library-page.php:297
 #: core/admin/theme-library/class-hester-theme-library.php:155
@@ -237,14 +262,14 @@ msgstr ""
 #: core/admin/demo-library/class-hester-demo-library-page.php:250
 #: core/admin/theme-library/class-hester-theme-library-page.php:203
 #: core/elementor/modules/posts/widgets/posts.php:363
-#: core/elementor/modules/posts/widgets/posts.php:2665
+#: core/elementor/modules/posts/widgets/posts.php:2667
 msgid "Previous"
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library-page.php:251
 #: core/admin/theme-library/class-hester-theme-library-page.php:204
 #: core/elementor/modules/posts/widgets/posts.php:376
-#: core/elementor/modules/posts/widgets/posts.php:2666
+#: core/elementor/modules/posts/widgets/posts.php:2668
 msgid "Next"
 msgstr ""
 
@@ -355,35 +380,43 @@ msgid "Importing Customizer..."
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library.php:153
-msgid "Importing Content..."
+msgid "Importing Media..."
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library.php:154
-msgid "Importing WPForms..."
+msgid "Importing Content..."
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library.php:155
-msgid "Importing Options..."
+msgid "Importing WPForms..."
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library.php:156
+msgid "Importing Options..."
+msgstr ""
+
+#: core/admin/demo-library/class-hester-demo-library.php:157
 msgid "Importing Widgets..."
 msgstr ""
 
 #: core/admin/demo-library/class-hester-demo-library.php:158
+msgid "Finishing..."
+msgstr ""
+
+#: core/admin/demo-library/class-hester-demo-library.php:160
 msgid "Preparing Data..."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-library.php:159
+#: core/admin/demo-library/class-hester-demo-library.php:161
 #: core/elementor/assets-manager.php:285
 msgid "No results found"
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-library.php:160
+#: core/admin/demo-library/class-hester-demo-library.php:162
 msgid "This looks like a server-side problem. Please contact your hosting provider."
 msgstr ""
 
-#: core/admin/demo-library/class-hester-demo-library.php:266
+#: core/admin/demo-library/class-hester-demo-library.php:268
 msgid "This looks like a server-side problem. Please contact your hosting provider to resolve the issue."
 msgstr ""
 
@@ -393,331 +426,51 @@ msgstr ""
 msgid "Import data could not be read. Please try a different file."
 msgstr ""
 
+#. translators: %s: parser name.
 #: core/admin/demo-library/importers/class-parsers.php:36
-#: core/admin/demo-library/importers/class-parsers.php:37
-#, php-format
+#: core/admin/demo-library/importers/class-parsers.php:38
 msgid "Invalid parser specified: %s"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-parsers.php:77
-#: core/admin/demo-library/importers/class-parsers.php:104
-#: core/admin/demo-library/importers/class-parsers.php:116
+#: core/admin/demo-library/importers/class-parsers.php:78
+#: core/admin/demo-library/importers/class-parsers.php:105
+#: core/admin/demo-library/importers/class-parsers.php:117
 msgid "There was an error when reading this WXR file"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-parsers.php:78
+#: core/admin/demo-library/importers/class-parsers.php:79
 msgid "Details are shown above. The importer will now try again with a different parser..."
 msgstr ""
 
-#: core/admin/demo-library/importers/class-parsers.php:125
-#: core/admin/demo-library/importers/class-parsers.php:135
-#: core/admin/demo-library/importers/class-parsers.php:397
-#: core/admin/demo-library/importers/class-parsers.php:635
-#: core/admin/demo-library/importers/class-parsers.php:1048
+#: core/admin/demo-library/importers/class-parsers.php:126
+#: core/admin/demo-library/importers/class-parsers.php:136
+#: core/admin/demo-library/importers/class-parsers.php:398
+#: core/admin/demo-library/importers/class-parsers.php:634
 msgid "This does not appear to be a WXR file, missing/invalid WXR version number"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-widgets-import-export.php:105
+#: core/admin/demo-library/importers/class-widgets-import-export.php:126
 msgid "Widget area does not exist in theme (using Inactive)"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-widgets-import-export.php:128
+#: core/admin/demo-library/importers/class-widgets-import-export.php:149
 msgid "Site does not support widget"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-widgets-import-export.php:212
+#: core/admin/demo-library/importers/class-widgets-import-export.php:233
 msgid "Widget already exists"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-widgets-import-export.php:289
+#: core/admin/demo-library/importers/class-widgets-import-export.php:310
 msgid "Imported"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-widgets-import-export.php:292
+#: core/admin/demo-library/importers/class-widgets-import-export.php:313
 msgid "Imported to Inactive"
 msgstr ""
 
-#: core/admin/demo-library/importers/class-widgets-import-export.php:298
+#: core/admin/demo-library/importers/class-widgets-import-export.php:319
 msgid "No Title"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:160
-msgid "URL rewriting requires WordPress 6.7 or newer. The import will continue without rewriting URLs."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:193
-#: core/admin/demo-library/importers/class-wordpress-importer.php:204
-#: core/admin/demo-library/importers/class-wordpress-importer.php:278
-#: core/admin/demo-library/importers/class-wordpress-importer.php:282
-#: core/admin/demo-library/importers/class-wordpress-importer.php:293
-msgid "Sorry, there has been an error."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:194
-msgid "The file does not exist, please try again."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:262
-msgid "All done."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:262
-msgid "Have fun!"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:263
-msgid "Remember to update the passwords and roles of imported users."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:283
-#, php-format
-msgid "The export file could not be found at <code>%s</code>. It is likely that this was caused by a permissions problem."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:301
-#, php-format
-msgid "This WXR file (version %s) may not be supported by this version of the importer. Please consider updating."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:326
-#, php-format
-msgid "Failed to import author %s. Their posts will be attributed to the current user."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:354
-msgid "Assign Authors"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:355
-msgid "To make it simpler for you to edit and save the imported content, you may want to reassign the author of the imported item to an existing user of this site, such as your primary administrator account."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:357
-#, php-format
-msgid "If a new user is created by WordPress, a new password will be randomly generated and the new user&#8217;s role will be set as %s. Manually changing the new user&#8217;s details will be necessary."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:367
-msgid "Import Attachments"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:370
-msgid "Download and import file attachments"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:374
-msgid "Content Options"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:377
-msgid "Change all imported URLs that currently link to the previous site so that they now link to this site"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:380
-msgid "Submit"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:394
-msgid "Import author:"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:409
-msgid "or create new user with login name:"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:412
-msgid "as a new user:"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:422
-msgid "assign posts to an existing user:"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:424
-msgid "or assign posts to an existing user:"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:433
-msgid "- Select -"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:492
-#, php-format
-msgid "Failed to create new user for %s. Their posts will be attributed to the current user."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:560
-#, php-format
-msgid "Failed to import category %s"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:626
-#, php-format
-msgid "Failed to import post tag %s"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:698
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1224
-#, php-format
-msgid "Failed to import %1$s %2$s"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:820
-#, php-format
-msgid "Failed to import &#8220;%1$s&#8221;: Invalid post type %2$s"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:861
-#, php-format
-msgid "%1$s &#8220;%2$s&#8221; already exists."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:956
-#, php-format
-msgid "Failed to import %1$s &#8220;%2$s&#8221;"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1270
-msgid "Menu item skipped due to missing menu slug"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1277
-#, php-format
-msgid "Menu item skipped due to invalid menu slug: %s"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1372
-msgid "Fetching attachments is not enabled"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1390
-msgid "Invalid file type"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1434
-msgid "Could not create temporary file."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1456
-#, php-format
-msgid "Request failed due to an error: %1$s (%2$s)"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1472
-#, php-format
-msgid "Remote server returned the following unexpected result: %1$s (%2$s)"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1484
-msgid "Remote server did not respond"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1491
-msgid "Zero size file downloaded"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1496
-msgid "Downloaded file has incorrect size"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1502
-#, php-format
-msgid "Remote file is too large, limit is %s"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1534
-msgid "Sorry, this file type is not permitted for security reasons."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1549
-msgid "The uploaded file could not be moved"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1728
-msgid "Import WordPress"
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1735
-#, php-format
-msgid "A new version of this importer is available. Please update to version %s to ensure compatibility with newer export files."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1750
-msgid "Howdy! Upload your WordPress eXtended RSS (WXR) file and we&#8217;ll import the posts, pages, comments, custom fields, categories, and tags into this site."
-msgstr ""
-
-#: core/admin/demo-library/importers/class-wordpress-importer.php:1751
-msgid "Choose a WXR (.xml) file to upload, then click Upload file and import."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:883
-#, php-format
-msgid "Call %s to create an XML Processor instead of calling the constructor directly."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:911
-msgid "Cannot append bytes after the last input chunk was provided and input_finished() was called."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:1463
-msgid "Too many bookmarks: cannot create any more."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:1570
-msgid "Please pass a query array to this function."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:1598
-msgid "Cannot visit tag closers in XML Processor."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:1614
-msgid "Breadcrumbs must be an array of strings or two-tuples of (namespace, local name)."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:2670
-msgid "Unknown bookmark name."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:2680
-msgid "Too many calls to seek() - this can lead to performance issues."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:2857
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:2896
-msgid "Invalid attribute value encountered."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3363
-msgid "Invalid text content encountered."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3412
-msgid "Cannot set text content on a non-text node."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3440
-msgid "Non-string attribute values cannot be passed to set_attribute()."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3448
-msgid "Setting attributes in the xmlns namespace is not yet supported by set_attribute()."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3467
-#, php-format
-msgid "The namespace \"%1$s\" is not in the current element's scope."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3830
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3842
-#, php-format
-msgid "The closing tag \"%1$s\" did not match the opening tag \"%2$s\"."
-msgstr ""
-
-#: core/admin/demo-library/importers/php-toolkit/XML/class-xmlprocessor.php:3862
-#, php-format
-msgid "Unexpected token type \"%1$s\" in element stage."
 msgstr ""
 
 #: core/admin/theme-library/class-hester-theme-library-page.php:72
@@ -821,25 +574,30 @@ msgstr ""
 msgid "Imports demo content"
 msgstr ""
 
-#: core/cli/commands/class-cli-import.php:53
+#: core/cli/commands/class-cli-import.php:59
 msgid "Imports a demo page"
 msgstr ""
 
-#: core/cli/commands/class-cli-import.php:97
-#, php-format
+#. translators: %s Demo Slug
+#: core/cli/commands/class-cli-import.php:113
 msgid "%s demo slug is not valid."
 msgstr ""
 
-#: core/cli/commands/class-cli-import.php:126
-#, php-format
+#. translators: %s import step
+#: core/cli/commands/class-cli-import.php:170
 msgid "Importing %s..."
 msgstr ""
 
-#: core/cli/commands/class-cli-import.php:145
+#. translators: 1: imported count, 2: total count
+#: core/cli/commands/class-cli-import.php:187
+msgid "Media: %1$d of %2$d"
+msgstr ""
+
+#: core/cli/commands/class-cli-import.php:196
 msgid "Demo import complete."
 msgstr ""
 
-#: core/cli/commands/class-cli-import.php:225
+#: core/cli/commands/class-cli-import.php:279
 msgid "Page imported."
 msgstr ""
 
@@ -887,7 +645,8 @@ msgstr ""
 msgid "No sidebars were found"
 msgstr ""
 
-#: core/elementor/helpers.php:66 core/elementor/helpers.php:85
+#: core/elementor/helpers.php:66
+#: core/elementor/helpers.php:85
 #: core/elementor/modules/contact-form/widgets/contact-form.php:820
 msgid "-- Select --"
 msgstr ""
@@ -2125,7 +1884,7 @@ msgid "Next Label"
 msgstr ""
 
 #: core/elementor/modules/posts/widgets/posts.php:420
-#: core/elementor/modules/posts/widgets/posts.php:2667
+#: core/elementor/modules/posts/widgets/posts.php:2669
 msgid "Load More"
 msgstr ""
 
@@ -2138,7 +1897,7 @@ msgid "No More Posts Message"
 msgstr ""
 
 #: core/elementor/modules/posts/widgets/posts.php:445
-#: core/elementor/modules/posts/widgets/posts.php:2669
+#: core/elementor/modules/posts/widgets/posts.php:2671
 msgid "No more posts to show"
 msgstr ""
 
@@ -2460,7 +2219,7 @@ msgstr ""
 #: core/elementor/modules/posts/widgets/posts.php:1085
 #: core/elementor/modules/posts/widgets/posts.php:1097
 #: core/elementor/modules/posts/widgets/posts.php:1791
-#: core/elementor/modules/posts/widgets/posts.php:2758
+#: core/elementor/modules/posts/widgets/posts.php:2759
 msgid "Read More"
 msgstr ""
 
@@ -2544,19 +2303,19 @@ msgctxt "Image Size Control"
 msgid "Full"
 msgstr ""
 
+#. translators: %s: human-readable time difference.
 #: core/elementor/modules/posts/widgets/posts.php:2524
-#, php-format
 msgid "%s ago"
 msgstr ""
 
-#: core/elementor/modules/posts/widgets/posts.php:2552
-#, php-format
+#. translators: %s: number of comments.
+#: core/elementor/modules/posts/widgets/posts.php:2553
 msgid "%s Comment"
 msgid_plural "%s Comments"
 msgstr[0] ""
 msgstr[1] ""
 
-#: core/elementor/modules/posts/widgets/posts.php:2731
+#: core/elementor/modules/posts/widgets/posts.php:2732
 msgid "Posts pagination"
 msgstr ""
 
@@ -3652,11 +3411,8 @@ msgstr ""
 msgid "Background: Hover"
 msgstr ""
 
-#: core/elementor/plugin.php:127
-msgid "Hester Core"
-msgstr ""
-
-#: core/elementor/plugin.php:137 core/elementor/plugin.php:144
+#: core/elementor/plugin.php:137
+#: core/elementor/plugin.php:144
 msgid "Cheatin&#8217; huh?"
 msgstr ""
 
@@ -3753,22 +3509,18 @@ msgid "Number of posts to show:"
 msgstr ""
 
 #: core/widgets/class-hester-core-posts-list-widget.php:220
-msgctxt "hester-core"
 msgid "Display thumbnail"
 msgstr ""
 
 #: core/widgets/class-hester-core-posts-list-widget.php:223
-msgctxt "hester-core"
 msgid "Display post date"
 msgstr ""
 
 #: core/widgets/class-hester-core-posts-list-widget.php:226
-msgctxt "hester-core"
 msgid "Display post categories"
 msgstr ""
 
 #: core/widgets/class-hester-core-posts-list-widget.php:230
-msgctxt "hester-core"
 msgid "Sort by:"
 msgstr ""
 
@@ -3877,44 +3629,28 @@ msgctxt "Widget"
 msgid "New Item"
 msgstr ""
 
-#: hester-core.php:312
+#: hester-core.php:313
 msgid "Please activate one of Peregrine Themes before activating Hester Core."
 msgstr ""
 
-#: hester-core.php:362
-msgid "Dismissing..."
-msgstr ""
-
-#: hester-core.php:363 hester-core.php:398
-msgid "Dismiss"
-msgstr ""
-
-#: hester-core.php:364
-msgid "Failed to dismiss notice. Please try again."
-msgstr ""
-
-#: hester-core.php:377
+#: hester-core.php:379
 msgid "Dismiss notice"
 msgstr ""
 
-#: hester-core.php:378
+#: hester-core.php:380
 msgid "Dismiss notice."
 msgstr ""
 
-#: hester-core.php:381
+#: hester-core.php:383
 msgid "Welcome to Hester Core!"
 msgstr ""
 
-#: hester-core.php:387
-#, php-format
+#. translators: %s is a link to the Peregrine Themes library page
+#: hester-core.php:389
 msgid "This plugin provides multiple Elementor widgets and other features for themes by %s."
 msgstr ""
 
-#: hester-core.php:388
-msgid "Peregrine Themes"
-msgstr ""
-
-#: hester-core.php:395
+#: hester-core.php:397
 msgid "Open Hester Dashboard"
 msgstr ""
 
@@ -4145,11 +3881,11 @@ msgstr ""
 msgid "Add new Feature"
 msgstr ""
 
+#. translators: %s: Hester Pro link
 #: themes/hester/customizer/settings/settings-features.php:110
 #: themes/hester/customizer/settings/settings-info.php:183
 #: themes/hester/customizer/settings/settings-services.php:127
 #: themes/hester/customizer/settings/settings-slider.php:67
-#, php-format
 msgid "Upgrade to %s to be able to add more items and unlock other premium features!"
 msgstr ""
 
@@ -4213,8 +3949,8 @@ msgstr ""
 msgid "Set Active"
 msgstr ""
 
+#. translators: %1$s is Plugin Name
 #: themes/hester/customizer/settings/settings-products.php:18
-#, php-format
 msgid "To have access to a shop section please install and configure %1$s."
 msgstr ""
 

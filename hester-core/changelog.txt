@@ -1,3 +1,15 @@
+= 1.2.0 =
+* Import demo media in batches, so large demos don't time out.
+* Point imported demo links, images and fonts at your site instead of the demo server.
+* Fix demo menus, mega menus, contact and newsletter forms, Additional CSS, WooCommerce pages and SVG images after import.
+* Fix the WP-CLI demo import.
+* Fix a warning in the demo library for demos without plugins.
+* Remove the unused php-toolkit library.
+* Escape all output, fix translations and only let the demo import run its own steps.
+* Updated the "Upgrade to pro" button in the demo library to use a larger button style for better visibility.
+* Refined the welcome notice styling for improved aesthetics and usability, including adjustments to margins, padding, and text styles.
+* Removed the dismiss button from the welcome notice to streamline the user experience.
+
 = 1.1.9 =
 * Added SVG sanitizer library by https://github.com/darylldoyle/svg-sanitizer for sanitizing SVG images when uploaded.
 

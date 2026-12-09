@@ -142,11 +142,11 @@ function hester_customizer_slider_options( array $options ) {
 				'side_content_source' => array(
 					'title'    => esc_html__( 'Slide side content source', 'hester-core' ),
 					'type'     => 'select',
-					'desc'     => esc_html__( 'Choose what you want to display on left or right side of the slider. You can display either Image or put a shortcode.' ),
+					'desc'     => esc_html__( 'Choose what you want to display on left or right side of the slider. You can display either Image or put a shortcode.', 'hester-core' ),
 					'options'  => array(
-						'image'     => esc_html__( 'Image' ),
-						'url'       => esc_html__( 'Video URL' ),
-						'shortcode' => esc_html__( 'Shortcode' ),
+						'image'     => esc_html__( 'Image', 'hester-core' ),
+						'url'       => esc_html__( 'Video URL', 'hester-core' ),
+						'shortcode' => esc_html__( 'Shortcode', 'hester-core' ),
 					),
 					'required' => array(
 						array(
@@ -177,7 +177,7 @@ function hester_customizer_slider_options( array $options ) {
 
 				'side_shortcode'      => array(
 					'title'    => esc_html__( 'Shortcode', 'hester-core' ),
-					'desc'     => esc_html__( 'Put plugin shortcode here.' ),
+					'desc'     => esc_html__( 'Put plugin shortcode here.', 'hester-core' ),
 					'type'     => 'text',
 					'required' => array(
 						array(
@@ -190,7 +190,7 @@ function hester_customizer_slider_options( array $options ) {
 
 				'url'                 => array(
 					'title'    => esc_html__( 'Video URL', 'hester-core' ),
-					'desc'     => esc_html__( 'Youtube or vimeo video URL' ),
+					'desc'     => esc_html__( 'Youtube or vimeo video URL', 'hester-core' ),
 					'type'     => 'url',
 					'required' => array(
 						array(
@@ -203,7 +203,7 @@ function hester_customizer_slider_options( array $options ) {
 
 				'open_in_popup'       => array(
 					'title'    => esc_html__( 'Open content in popup', 'hester-core' ),
-					'desc'     => esc_html__( 'Enable this to open Slider side content in a popup box.' ),
+					'desc'     => esc_html__( 'Enable this to open Slider side content in a popup box.', 'hester-core' ),
 					'type'     => 'checkbox',
 					'required' => array(
 						array(
@@ -221,7 +221,7 @@ function hester_customizer_slider_options( array $options ) {
 
 				'popup_icon'          => array(
 					'title'    => esc_html__( 'Choose a popup Icon', 'hester-core' ),
-					'desc'     => esc_html__( 'Select an icon , clicking upon will open that popup.' ),
+					'desc'     => esc_html__( 'Select an icon , clicking upon will open that popup.', 'hester-core' ),
 					'type'     => 'icon',
 					'required' => array(
 						array(

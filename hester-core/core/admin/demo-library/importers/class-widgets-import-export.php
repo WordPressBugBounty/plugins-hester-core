@@ -71,6 +71,27 @@ final class Hester_Widgets_Import_Export {
 
 		$data = apply_filters( 'hester_core_widgets_import_data', $data );
 
+		// Clear the widget areas the demo fills, so they match the demo
+		// instead of getting its widgets appended after the site's own.
+		// The site's widgets are moved to Inactive Widgets, not deleted.
+		$sidebars_widgets = get_option( 'sidebars_widgets' );
+
+		if ( is_array( $sidebars_widgets ) ) {
+			$inactive = isset( $sidebars_widgets['wp_inactive_widgets'] ) && is_array( $sidebars_widgets['wp_inactive_widgets'] ) ? $sidebars_widgets['wp_inactive_widgets'] : array();
+
+			foreach ( array_keys( $data ) as $sidebar_id ) {
+				if ( 'wp_inactive_widgets' === $sidebar_id || ! isset( $wp_registered_sidebars[ $sidebar_id ] ) || empty( $sidebars_widgets[ $sidebar_id ] ) || ! is_array( $sidebars_widgets[ $sidebar_id ] ) ) {
+					continue;
+				}
+
+				$inactive                        = array_merge( $inactive, $sidebars_widgets[ $sidebar_id ] );
+				$sidebars_widgets[ $sidebar_id ] = array();
+			}
+
+			$sidebars_widgets['wp_inactive_widgets'] = $inactive;
+			update_option( 'sidebars_widgets', $sidebars_widgets );
+		}
+
 		// Get all available widgets site supports.
 		$available_widgets = self::get_available_widgets();
 

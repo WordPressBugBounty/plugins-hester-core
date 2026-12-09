@@ -4,12 +4,13 @@
  * Description: The official companion plugin for Peregrine Themes. Adds widgets, customization options, Elementor widgets, and demo import features.
  * Author:      Peregrine Themes
  * Author URI:  https://peregrine-themes.com
- * Version:     1.1.9
+ * Version:     1.2.0
  * Text Domain: hester-core
  * Domain Path: /languages
  * Requires at least: 5.9
  * Requires PHP: 7.4
- * Tested up to: 7.0
+ * License:     GPLv2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  *
  * Hester Core is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -97,7 +98,7 @@ final class Hester_Core {
 	 * @since 1.0.0
 	 * @var string
 	 */
-	public $version = '1.1.9';
+	public $version = '1.2.0';
 
 	/**
 	 * Active theme template slug (e.g. "hester", "bloglo").
@@ -332,7 +333,7 @@ function hester_core_welcome_notice() {
 		return;
 	}
 
-	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
+	$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks the admin page to style.
 
 	$allowed_pages = array(
 		hester_core()->theme_name . '-dashboard',
@@ -357,22 +358,23 @@ function hester_core_welcome_notice() {
 		'hester-core-admin',
 		'hester_core_admin',
 		array(
-			'ajax_url'            => admin_url( 'admin-ajax.php' ),
-			'nonce'               => wp_create_nonce( 'hester_core_dismiss_welcome_notice' ),
-			'dismiss_text'        => __( 'Dismissing...', 'hester-core' ),
-			'dismiss_button_text' => __( 'Dismiss', 'hester-core' ),
-			'error_message'       => __( 'Failed to dismiss notice. Please try again.', 'hester-core' ),
+			'ajax_url' => admin_url( 'admin-ajax.php' ),
+			'nonce'    => wp_create_nonce( 'hester_core_dismiss_welcome_notice' ),
 		)
 	);
 	?>
-	<div class="notice notice-success hester-core-welcome-notice" id="hester-core-welcome-notice">
+	<div class="notice hester-core-welcome-notice" id="hester-core-welcome-notice">
 		<style>
-			.hester-core-welcome-notice{position:relative;padding:20px;display:flex;align-items:center;justify-content:space-between}
-			.hester-core-welcome-notice .hester-core-welcome-text{flex:1;min-width:0}
-			.hester-core-welcome-notice .hester-core-welcome-text h2{margin:0 0 8px;font-size:18px}
-			.hester-core-welcome-notice .hester-core-welcome-text p{margin:0 0 12px;line-height:1.6}
-			.hester-core-welcome-notice .hester-core-welcome-actions{margin-top:12px}
-			.hester-core-welcome-notice .hester-core-welcome-actions .button{margin-right:8px}
+			/* Scoped inline - this notice can render on any admin page, so it can't
+			   depend on a page-specific stylesheet being loaded. */
+			#hester-core-welcome-notice { display: block; position: relative; background: #fff; border: 1px solid #e4e7ec; border-radius: 8px; box-shadow: 0 1px 3px rgba(16,24,40,.06); padding: 20px 44px 20px 24px; margin: 15px 0 !important; }
+			#hester-core-welcome-notice .notice-dismiss { top: 14px; right: 14px; }
+			#hester-core-welcome-notice h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; color: #111827; line-height: 1.4; }
+			#hester-core-welcome-notice p { margin: 0 0 16px; color: #66717f; font-size: 14px; line-height: 1.5; }
+			#hester-core-welcome-notice p a { text-decoration: none; }
+			#hester-core-welcome-notice p a:hover, #hester-core-welcome-notice p a:focus { text-decoration: underline; }
+			#hester-core-welcome-notice .hester-core-welcome-actions { margin: 0; }
+			#hester-core-welcome-notice .hester-core-welcome-actions .button { display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; line-height: 1.693; text-decoration: none; padding: 8px 20px; border-radius: 4px; border: none; min-height: auto; box-shadow: none; text-shadow: none; transition: background-color .15s ease; }
 		</style>
 		<button type="button" class="hester-core-close notice-dismiss" aria-label="<?php esc_attr_e( 'Dismiss notice', 'hester-core' ); ?>" title="<?php esc_attr_e( 'Dismiss notice', 'hester-core' ); ?>">
 			<span class="screen-reader-text"><?php echo esc_html__( 'Dismiss notice.', 'hester-core' ); ?></span>
@@ -394,9 +396,6 @@ function hester_core_welcome_notice() {
 				<a href="<?php echo esc_url( $dashboard_url ); ?>" class="button button-primary">
 					<?php esc_html_e( 'Open Hester Dashboard', 'hester-core' ); ?>
 				</a>
-				<button type="button" class="button button-secondary" id="hester-core-dismiss-notice">
-					<?php esc_html_e( 'Dismiss', 'hester-core' ); ?>
-				</button>
 			</div>
 		</div>
 	</div>

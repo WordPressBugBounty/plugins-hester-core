@@ -53,8 +53,8 @@ class Module extends Module_Base {
 	public function get_posts_title_by_id() {
 		$this->authorize_ajax_request();
 
-		$ids = isset( $_POST['id'] ) ? wp_unslash( $_POST['id'] ) : array();
-		$ids = is_array( $ids ) ? array_map( 'intval', $ids ) : array( intval( $ids ) );
+		// Nonce checked in authorize_ajax_request().
+		$ids = isset( $_POST['id'] ) ? array_map( 'intval', (array) wp_unslash( $_POST['id'] ) ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 		$results = array();
 		$query   = new \WP_Query(
@@ -75,8 +75,10 @@ class Module extends Module_Base {
 	public function get_posts_by_query() {
 		$this->authorize_ajax_request();
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in authorize_ajax_request().
 		$search_string = isset( $_POST['q'] ) ? sanitize_text_field( wp_unslash( $_POST['q'] ) ) : '';
 		$req_post_type = isset( $_POST['post_type'] ) ? sanitize_text_field( wp_unslash( $_POST['post_type'] ) ) : 'all';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		$result = array();
 

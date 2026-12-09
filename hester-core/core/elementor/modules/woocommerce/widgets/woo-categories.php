@@ -422,6 +422,6 @@ class Woo_Categories extends Base_Widget {
 	}
 
 	public function render_plain_content() {
-		echo $this->get_shortcode();
+		echo $this->get_shortcode(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The shortcode itself, for Elementor's plain-text copy of the page.
 	}
 }

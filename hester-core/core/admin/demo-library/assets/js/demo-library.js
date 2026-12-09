@@ -117,6 +117,7 @@
 			$document.on( 'hester-core-import_started', HesterCoreDemoLibrary.importStarted );
 			$document.on( 'hester-core-install_plugins', HesterCoreDemoLibrary.pluginsInstallActivate );
 			$document.on( 'hester-core-import_customizer', HesterCoreDemoLibrary.importCustomizer );
+			$document.on( 'hester-core-import_attachments', HesterCoreDemoLibrary.importAttachments );
 			$document.on( 'hester-core-import_content', HesterCoreDemoLibrary.importContent );
 			$document.on( 'hester-core-import_widgets', HesterCoreDemoLibrary.importWidgets );
 			$document.on( 'hester-core-import_options', HesterCoreDemoLibrary.importOptions );
@@ -340,6 +341,12 @@
 
 			event.preventDefault();
 
+			// The button is a link, so its disabled attribute doesn't stop a
+			// second click: that would run a second import beside the first.
+			if ( $body.hasClass( 'importing' ) || typeof $(this).attr( 'disabled' ) !== 'undefined' || $(this).hasClass( 'disabled' ) ) {
+				return;
+			}
+
 			if ( ! confirm( hesterCoreDemoLibrary.strings.importDemoWarning ) ) {
 				return;
 			}	
@@ -378,6 +385,10 @@
 
 					if ( $( '#install_plugin_wpforms-lite' ).is(':checked') ) {
 						HesterCoreDemoLibrary.import_steps.splice( HesterCoreDemoLibrary.import_steps.indexOf( 'import_content'), 0, 'import_wpforms' );
+					}
+					// Media first, in batches, so no request runs too long.
+					if ( $( '#import_media' ).is(':checked') ) {
+						HesterCoreDemoLibrary.import_steps.splice( HesterCoreDemoLibrary.import_steps.indexOf( 'import_content'), 0, 'import_attachments' );
 					}
 					HesterCoreDemoLibrary.import_steps.push( 'import_options' );				
 				}
@@ -518,7 +529,11 @@
 				data: data
 			})
 			.done(function (response) {
-				if (response.success) {
+				if (response.success && response.data && response.data.remaining > 0) {
+					// A step that runs in batches: show its progress and run it again.
+					$( '.wp-full-overlay-footer .status' ).text( hesterCoreDemoLibrary.strings.importingMedia + ' ' + response.data.imported + ' / ' + response.data.total );
+					$document.trigger( 'hester-core-' + HesterCoreDemoLibrary.import_steps[0] );
+				} else if (response.success) {
 					// Success path
 					HesterCoreDemoLibrary.updateProgressBar();
 					HesterCoreDemoLibrary.importNextStep();
@@ -587,6 +602,22 @@
 		},
 
 		/**
+		 * Import Media, in batches.
+		 */
+		importAttachments: function() {
+
+			if ( ! /\d/.test( $( '.wp-full-overlay-footer .status' ).text() ) ) {
+				$( '.wp-full-overlay-footer .status' ).text( hesterCoreDemoLibrary.strings.importingMedia );
+			}
+
+			var data = {
+				import_step: 'import_attachments',
+			};
+
+			return HesterCoreDemoLibrary.importStepAJAX( data );
+		},
+
+		/**
 		 * Import Content.
 		 */
 		importContent: function() {
@@ -648,11 +679,32 @@
 		 */
 		importCompleted: function() {
 
-			var data = {
-				import_step: 'import_completed',
-			};
+			$( '.wp-full-overlay-footer .status' ).text( hesterCoreDemoLibrary.strings.finishing );
 
-			HesterCoreDemoLibrary.importStepAJAX( data );
+			// Wait for the last step, which may run in batches, before saying it's done.
+			$.ajax({
+				url: hester_strings.ajaxurl,
+				type: 'POST',
+				dataType: 'json',
+				data: {
+					_ajax_nonce: hester_strings.wpnonce,
+					action:      'hester_core_import_step',
+					demo_id:     $( '.wp-full-overlay-header' ).data( 'demo-slug' ),
+					import_step: 'import_completed'
+				}
+			}).always(function( response ) {
+				if ( response && response.success && response.data && response.data.remaining > 0 ) {
+					HesterCoreDemoLibrary.importCompleted();
+				} else {
+					HesterCoreDemoLibrary.importFinished();
+				}
+			});
+		},
+
+		/**
+		 * Show the import as done.
+		 */
+		importFinished: function() {
 
 			$( '.wp-full-overlay-header .hester-demo-import' ).html( hesterCoreDemoLibrary.strings.preview );
 			$( '.hester-demo-preview .hester-demo-import' ).removeClass( 'hester-demo-import' ).attr( 'href', hesterCoreDemoLibrary.homeurl );

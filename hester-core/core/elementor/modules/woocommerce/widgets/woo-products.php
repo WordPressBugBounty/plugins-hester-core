@@ -916,10 +916,10 @@ class Woo_Products extends Base_Widget {
 			'hide_empty' => false,
 		);
 
-		$product_categories = get_terms( 'product_cat', $cat_args );
+		$product_categories = get_terms( array_merge( array( 'taxonomy' => 'product_cat' ), $cat_args ) );
 
-		if ( ! empty( $product_categories ) ) {
-			foreach ( $product_categories as $key => $category ) {
+		if ( ! empty( $product_categories ) && ! is_wp_error( $product_categories ) ) {
+			foreach ( $product_categories as $category ) {
 				$product_cat[ $category->slug ] = $category->name;
 			}
 		}
@@ -937,10 +937,10 @@ class Woo_Products extends Base_Widget {
 			'hide_empty' => false,
 		);
 
-		$product_tag = get_terms( 'product_tag', $tag_args );
+		$tags = get_terms( array_merge( array( 'taxonomy' => 'product_tag' ), $tag_args ) );
 
-		if ( ! empty( $product_tag ) ) {
-			foreach ( $product_tag as $key => $tag ) {
+		if ( ! empty( $tags ) && ! is_wp_error( $tags ) ) {
+			foreach ( $tags as $tag ) {
 				$product_tag[ $tag->slug ] = $tag->name;
 			}
 		}

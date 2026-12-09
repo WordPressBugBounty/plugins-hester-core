@@ -74,7 +74,7 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 
 		// Title.
 		if ( ! empty( $instance['title'] ) ) {
-			echo $args['before_title'] . apply_filters( 'widget_title', $instance['title'] ) . $args['after_title'];
+			echo wp_kses_post( $args['before_title'] ) . esc_html( apply_filters( 'widget_title', $instance['title'] ) ) . wp_kses_post( $args['after_title'] );
 		}
 
 		if ( ! empty( $instance['content'] ) ) {
@@ -177,14 +177,14 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 		<div class="hester-repeatable-widget hester-custom-list-widget hester-widget">
 			<p>
 				<label for="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>">
-					<?php _ex( 'Title:', 'Widget', 'hester-core' ); ?>
+					<?php echo esc_html_x( 'Title:', 'Widget', 'hester-core' ); ?>
 				</label>
 				<input type="text" id="<?php echo esc_attr( $this->get_field_id( 'title' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'title' ) ); ?>" value="<?php echo esc_attr( $instance['title'] ); ?>" class="widefat"/>
 			</p>
 
 			<p>
 				<label for="<?php echo esc_attr( $this->get_field_id( 'content' ) ); ?>">
-					<?php _ex( 'Text Before:', 'Widget', 'hester-core' ); ?>
+					<?php echo esc_html_x( 'Text Before:', 'Widget', 'hester-core' ); ?>
 				</label>
 				
 				<textarea class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'content' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'content' ) ); ?>" rows="3"><?php echo wp_kses_post( $instance['content'] ); ?></textarea>
@@ -214,7 +214,7 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 							<!-- Repeatable title -->
 							<div class="hester-repeatable-item-title">
 								<?php
-								_ex( 'List Item', 'Widget', 'hester-core' );
+								echo esc_html_x( 'List Item', 'Widget', 'hester-core' );
 
 								if ( ! empty( $entry['description'] ) ) {
 									echo ': <span class="in-widget-title">' . esc_html( wp_trim_words( $entry['description'], 2, '...' ) ) . '</span>';
@@ -231,7 +231,7 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 								
 								<p>
 									<label for="<?php echo esc_attr( $this->get_field_id( 'items' ) . '-' . $index . '-icon' ); ?>">
-										<?php _ex( 'Icon', 'Widget', 'hester-core' ); ?>
+										<?php echo esc_html_x( 'Icon', 'Widget', 'hester-core' ); ?>
 									</label>
 									
 									<textarea class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'icon' ) . '-' . $index . '-icon' ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo absint( $index ); ?>][icon]" rows="3"><?php echo wp_kses_post( $entry['icon'] ); ?></textarea>
@@ -242,7 +242,7 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 								
 								<p>
 									<label for="<?php echo esc_attr( $this->get_field_id( 'items' ) . '-' . $index . '-description' ); ?>">
-										<?php _ex( 'Item Description', 'Widget', 'hester-core' ); ?>
+										<?php echo esc_html_x( 'Item Description', 'Widget', 'hester-core' ); ?>
 									</label>
 									<textarea class="widefat" id="<?php echo esc_attr( $this->get_field_id( 'items' ) . '-' . $index . '-description' ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo absint( $index ); ?>][description]" rows="3"><?php echo wp_kses_post( $entry['description'] ); ?></textarea>
 									<em class="description hester-description">
@@ -255,12 +255,12 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 								</p>
 
 								<p>
-									<input type="checkbox" id="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo $index; ?>][separator]" name="<?php echo $this->get_field_name( 'items' ); ?>[<?php echo absint( $index ); ?>][separator]" <?php checked( true, $entry['separator'] ); ?>/>
-									<label for="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo absint( $index ); ?>][separator]"><?php _ex( 'Add bottom separator', 'Widget', 'hester-core' ); ?></label>
+									<input type="checkbox" id="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo absint( $index ); ?>][separator]" name="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo absint( $index ); ?>][separator]" <?php checked( true, $entry['separator'] ); ?>/>
+									<label for="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>[<?php echo absint( $index ); ?>][separator]"><?php echo esc_html_x( 'Add bottom separator', 'Widget', 'hester-core' ); ?></label>
 								</p>
 
 								<!-- Remove -->
-								<button type="button" class="remove-repeatable-item button-link button-link-delete"><?php _ex( 'Remove', 'Widget', 'hester-core' ); ?></button>
+								<button type="button" class="remove-repeatable-item button-link button-link-delete"><?php echo esc_html_x( 'Remove', 'Widget', 'hester-core' ); ?></button>
 							</div>
 
 						</div>
@@ -274,15 +274,15 @@ class Hester_Core_Custom_List_Widget extends WP_Widget {
 				</div>
 
 				<h5 class="hester-hide-if-not-empty">
-					<?php _ex( 'No Items Found', 'Widget', 'hester-core' ); ?>
+					<?php echo esc_html_x( 'No Items Found', 'Widget', 'hester-core' ); ?>
 				</h5>
 
 				<p class="hester-hide-if-not-empty">
-					<?php _ex( 'Please add new items to see more options', 'Widget', 'hester-core' ); ?>
+					<?php echo esc_html_x( 'Please add new items to see more options', 'Widget', 'hester-core' ); ?>
 				</p>
 
 				<div class="hester-repeatable-footer">
-					<a href="#" class="button secondary add-new-item" data-index="<?php echo intval( count( $instance['items'] ) ); ?>" data-widget-name="<?php echo $this->get_field_name( 'items' ); ?>" data-widget-id="<?php echo $this->get_field_id( 'items' ); ?>"><?php esc_html_e( 'Add New', 'hester-core' ); ?></a>
+					<a href="#" class="button secondary add-new-item" data-index="<?php echo intval( count( $instance['items'] ) ); ?>" data-widget-name="<?php echo esc_attr( $this->get_field_name( 'items' ) ); ?>" data-widget-id="<?php echo esc_attr( $this->get_field_id( 'items' ) ); ?>"><?php esc_html_e( 'Add New', 'hester-core' ); ?></a>
 				</div>
 			</div>
 			<!-- END .hester-repeatable-container -->

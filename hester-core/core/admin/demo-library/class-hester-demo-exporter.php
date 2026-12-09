@@ -74,8 +74,8 @@ final class Hester_Demo_Exporter {
 		}
 
 		// Export Customizer.
-		if ( isset( $_REQUEST['hester-core-customizer-export'] ) ) {
-			// phpcs:ignore
+		// Download only, for this user: nothing to protect with a nonce.
+		if ( isset( $_REQUEST['hester-core-customizer-export'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 			if ( ! class_exists( 'Hester_Customizer_Import_Export' ) ) {
 
@@ -90,8 +90,8 @@ final class Hester_Demo_Exporter {
 		}
 
 		// Export Widgets.
-		if ( isset( $_REQUEST['hester-core-widgets-export'] ) ) {
-			// phpcs:ignore
+		// Download only, for this user: nothing to protect with a nonce.
+		if ( isset( $_REQUEST['hester-core-widgets-export'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 			if ( ! class_exists( 'Hester_Widgets_Import_Export' ) ) {
 
@@ -106,8 +106,8 @@ final class Hester_Demo_Exporter {
 		}
 
 		// Export Options.
-		if ( isset( $_REQUEST['hester-core-options-export'] ) ) {
-			// phpcs:ignore
+		// Download only, for this user: nothing to protect with a nonce.
+		if ( isset( $_REQUEST['hester-core-options-export'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 			if ( ! class_exists( 'Hester_Options_Import_Export' ) ) {
 

@@ -37,9 +37,15 @@ class Hester_Core_CLI_Import {
 					array(
 						'type'        => 'positional',
 						'name'        => 'demo-slug',
-						'description' => 'Sanitized title of the demo to import.',
+						'description' => 'Slug of the demo to import, e.g. shopwell/lite.',
 						'optional'    => false,
 						'repeating'   => false,
+					),
+					array(
+						'type'        => 'flag',
+						'name'        => 'skip-plugin-install',
+						'description' => 'Do not install or activate the plugins the demo needs.',
+						'optional'    => true,
 					),
 				),
 			)
@@ -71,7 +77,8 @@ class Hester_Core_CLI_Import {
 	 */
 	public static function import( $args, $assoc_args ) {
 
-		$demo_slug = sanitize_title( $args[0] );
+		// Demo slugs are theme/demo: keep the slash.
+		$demo_slug = strtolower( preg_replace( '#[^A-Za-z0-9/_-]#', '', $args[0] ) );
 
 		// Load Demo Library class.
 		if ( ! function_exists( 'hester_demo_library' ) ) {
@@ -86,10 +93,19 @@ class Hester_Core_CLI_Import {
 			}
 		}
 
-		$demos = hester_demo_library()->get_templates();
+		$demos = (array) hester_demo_library()->get_templates();
+		$demo  = null;
+
+		// The list is not keyed by slug: find the demo.
+		foreach ( $demos as $item ) {
+			if ( isset( $item['slug'] ) && $item['slug'] === $demo_slug ) {
+				$demo = $item;
+				break;
+			}
+		}
 
 		// Check if demo exists.
-		if ( ! array_key_exists( $demo_slug, $demos ) ) {
+		if ( ! $demo ) {
 
 			WP_CLI::error_multi_line(
 				array(
@@ -102,14 +118,38 @@ class Hester_Core_CLI_Import {
 			return;
 		}
 
-		$demo = $demos[ $demo_slug ];
-
 		// Install & Activate required plugins.
-		if ( isset( $demo['plugins'] ) && ! empty( $demo['plugins'] ) ) {
+		if ( empty( $assoc_args['skip-plugin-install'] ) && ! empty( $demo['plugins'] ) && is_array( $demo['plugins'] ) ) {
 			foreach ( $demo['plugins'] as $plugin ) {
-				WP_CLI::runcommand( 'plugin install ' . $plugin['slug'] );
-				WP_CLI::runcommand( 'plugin activate ' . $plugin['slug'] );
+				// Not every plugin is on WordPress.org: one already installed
+				// only needs activating, so carry on if the install fails.
+				$slug = sanitize_key( $plugin['slug'] );
+				WP_CLI::runcommand( 'plugin install ' . $slug, array( 'exit_error' => false ) );
+				WP_CLI::runcommand( 'plugin activate ' . $slug, array( 'exit_error' => false ) );
 			}
+
+			// Plugins activated by those commands are not loaded in this
+			// process, so their post types (WooCommerce products...) would
+			// be missing: import in a new process that loads them.
+			// runcommand(), unlike launch_self(), keeps the environment, which
+			// can hold the database settings; pass the user and site on.
+			WP_CLI::runcommand(
+				sprintf(
+					'hester import demo %s --skip-plugin-install --user=%d --url=%s',
+					$demo_slug,
+					get_current_user_id(),
+					get_site_url()
+				)
+			);
+			return;
+		}
+
+		// Hester allows and cleans SVG uploads only in wp-admin: do the same
+		// here, or the demo's SVG images and logos can't be imported.
+		if ( function_exists( 'hester_core_admin' ) ) {
+			require_once HESTER_CORE_PLUGIN_DIR . 'lib/svg-sanitize/src/svg-sanitize.php';
+			add_filter( 'upload_mimes', array( hester_core_admin(), 'allow_svg_uploads' ) );
+			add_filter( 'wp_handle_upload_prefilter', array( hester_core_admin(), 'sanitize_svg_upload' ) );
 		}
 
 		// Configure import paths.
@@ -121,6 +161,10 @@ class Hester_Core_CLI_Import {
 		}
 
 		foreach ( self::get_import_steps( $demo ) as $step ) {
+
+			if ( 'wpforms' === $step && ! in_array( 'wpforms-lite', wp_list_pluck( is_array( $demo['plugins'] ) ? $demo['plugins'] : array(), 'slug' ), true ) ) {
+				continue;
+			}
 
 			/* translators: %s import step */
 			WP_CLI::log( sprintf( __( 'Importing %s...', 'hester-core' ), $step ) );
@@ -134,8 +178,15 @@ class Hester_Core_CLI_Import {
 				);
 			}
 
-			// Call import step function.
-			$response = call_user_func_array( array( hester_demo_importer(), 'import_' . $step ), $args );
+			// Call import step function. Media runs in batches: repeat it.
+			do {
+				$response = call_user_func_array( array( hester_demo_importer(), 'import_' . $step ), $args );
+
+				if ( is_array( $response ) && isset( $response['total'] ) ) {
+					/* translators: 1: imported count, 2: total count */
+					WP_CLI::log( sprintf( __( 'Media: %1$d of %2$d', 'hester-core' ), $response['imported'], $response['total'] ) );
+				}
+			} while ( is_array( $response ) && ! empty( $response['remaining'] ) );
 
 			if ( is_wp_error( $response ) ) {
 				WP_CLI::warning( $response->get_error_message() );
@@ -155,11 +206,14 @@ class Hester_Core_CLI_Import {
 	public static function get_import_steps( $demo = '' ) {
 
 		$steps = array(
+			'started',
 			'customizer',
 			'wpforms',
+			'attachments',
 			'content',
 			'widgets',
 			'options',
+			'completed',
 		);
 
 		return $steps;

@@ -34,7 +34,7 @@ if ( ! function_exists( 'hester_section_extra' ) ) {
 						<div class="col-xs-12">
 							<?php
 							if ( is_object( $page ) ) {
-								echo get_the_content( '', '', $page );
+								echo wp_kses_post( get_the_content( '', '', $page ) );
 							}
 							?>
 						</div>

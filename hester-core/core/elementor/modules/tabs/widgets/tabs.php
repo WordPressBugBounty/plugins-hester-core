@@ -420,7 +420,7 @@ class Tabs extends Base_Widget {
 		$this->add_responsive_control(
 			'content_border_width',
 			array(
-				'label'     => __( 'Border Width', 'elementor' ),
+				'label'     => __( 'Border Width', 'hester-core' ),
 				'type'      => Controls_Manager::SLIDER,
 				'default'   => array(
 					'size' => 1,
@@ -1201,10 +1201,10 @@ class Tabs extends Base_Widget {
 		}
 		?>
 
-		<div <?php echo $this->get_render_attribute_string( 'wrap' ); ?>>
+		<div <?php $this->print_render_attribute_string( 'wrap' ); ?>>
 
 			<?php if ( 'bottom' != $layout ) { ?>
-				<div <?php echo $this->get_render_attribute_string( 'tabs-wrap' ); ?>>
+				<div <?php $this->print_render_attribute_string( 'tabs-wrap' ); ?>>
 					<?php
 					foreach ( $settings['tabs'] as $index => $item ) :
 						$tab_count     = $index + 1;
@@ -1224,7 +1224,7 @@ class Tabs extends Base_Widget {
 						);
 						?>
 
-						<div <?php echo $this->get_render_attribute_string( $tab_title_key ); ?>>
+						<div <?php $this->print_render_attribute_string( $tab_title_key ); ?>>
 							<?php
 
 							if ( $item['tab_title'] ) {
@@ -1268,7 +1268,7 @@ class Tabs extends Base_Widget {
 					);
 					?>
 
-					<div <?php echo $this->get_render_attribute_string( $tab_title_mobile_key ); ?>>
+					<div <?php $this->print_render_attribute_string( $tab_title_mobile_key ); ?>>
 						<?php
 
 						if ( $item['tab_title'] ) {
@@ -1278,12 +1278,12 @@ class Tabs extends Base_Widget {
 						?>
 					</div>
 
-					<div <?php echo $this->get_render_attribute_string( $tab_content_key ); ?>>
+					<div <?php $this->print_render_attribute_string( $tab_content_key ); ?>>
 						<?php
 						if ( 'custom' == $item['source'] && ! empty( $item['tab_content'] ) ) {
-							echo $this->parse_text_editor( $item['tab_content'] );
+							echo wp_kses_post( $this->parse_text_editor( $item['tab_content'] ) );
 						} elseif ( 'template' == $item['source'] && ( '0' != $item['templates'] && ! empty( $item['templates'] ) ) ) {
-							echo Plugin::instance()->frontend->get_builder_content_for_display( $item['templates'] );
+							echo Plugin::instance()->frontend->get_builder_content_for_display( $item['templates'] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor renders and escapes its own template.
 						}
 						?>
 					</div>
@@ -1291,7 +1291,7 @@ class Tabs extends Base_Widget {
 			</div>
 
 			<?php if ( 'bottom' == $layout ) { ?>
-				<div <?php echo $this->get_render_attribute_string( 'tabs-wrap' ); ?>>
+				<div <?php $this->print_render_attribute_string( 'tabs-wrap' ); ?>>
 					<?php
 					foreach ( $settings['tabs'] as $index => $item ) :
 						$tab_count     = $index + 1;
@@ -1311,7 +1311,7 @@ class Tabs extends Base_Widget {
 						);
 						?>
 
-						<div <?php echo $this->get_render_attribute_string( $tab_title_key ); ?>>
+						<div <?php $this->print_render_attribute_string( $tab_title_key ); ?>>
 							<?php
 							if ( $item['tab_title'] ) {
 								echo esc_html( $item['tab_title'] );

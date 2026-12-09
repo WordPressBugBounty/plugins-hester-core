@@ -181,8 +181,12 @@ final class Hester_Options_Import_Export {
 				'woocommerce_lost_password_page_id',
 			);
 
+			// Only pages that are set: get_the_title() of no ID gives the
+			// title of the current page instead.
 			foreach ( $woocommerce_pages as $page_id ) {
-				$data[ $page_id ] = get_the_title( get_option( $page_id ) );
+				if ( get_option( $page_id ) ) {
+					$data[ $page_id ] = get_the_title( get_option( $page_id ) );
+				}
 			}
 
 			// WooCommerce options.
@@ -216,7 +220,9 @@ final class Hester_Options_Import_Export {
 				'order_tracking_page_id',
 			);
 			foreach ( $shopwell_adons_pages as $page_id ) {
-				$data[ $page_id ] = get_the_title( get_option( $page_id ) );
+				if ( get_option( $page_id ) ) {
+					$data[ $page_id ] = get_the_title( get_option( $page_id ) );
+				}
 			}
 
 			$shopwell_adons_options = array(
@@ -364,7 +370,26 @@ final class Hester_Options_Import_Export {
 
 		if ( $query->have_posts() ) {
 			$page = $query->posts[0];
+			$old  = get_post( (int) get_option( $option_name ) );
+
 			update_option( $option_name, $page->ID );
+
+			// WooCommerce makes its own Shop, Cart... pages, so one of the two
+			// gets a slug like cart-2 and links to /cart/ can open the unused
+			// page: trash that page if nobody has edited it, and if the demo's
+			// page is the one with the suffix, give it the plain slug.
+			if ( 0 === strpos( $option_name, 'woocommerce_' ) && $old && $old->ID !== $page->ID && 'page' === $old->post_type && 0 === strcasecmp( $old->post_title, $page->post_title ) && $old->post_modified_gmt === $old->post_date_gmt ) {
+				$slug = $old->post_name;
+
+				if ( wp_trash_post( $old->ID ) && 0 === strpos( $page->post_name, $slug . '-' ) ) {
+					wp_update_post(
+						array(
+							'ID'        => $page->ID,
+							'post_name' => $slug,
+						)
+					);
+				}
+			}
 		}
 
 		wp_reset_postdata();

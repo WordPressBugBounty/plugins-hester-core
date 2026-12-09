@@ -449,7 +449,7 @@ class AnimatedHeading extends Base_Widget {
 		?>
 
 		<div id="hester-animated-heading-<?php echo esc_attr( $id ); ?>" class="hester-heading-wrap">
-			<<?php echo esc_html( hester_validate_html_tag( $title_tag ) ); ?> <?php echo $this->get_render_attribute_string( 'heading' ); ?>>
+			<<?php echo esc_html( hester_validate_html_tag( $title_tag ) ); ?> <?php $this->print_render_attribute_string( 'heading' ); ?>>
 
 				<?php if ( ! empty( $settings['pre_heading'] ) ) : ?>
 					<span class="hester-pre-heading"><?php echo esc_html( $settings['pre_heading'] ); ?></span>

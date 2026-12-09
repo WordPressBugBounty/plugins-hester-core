@@ -518,20 +518,20 @@ class Woo_Add_To_Cart extends Base_Widget {
 			);
 			?>
 
-			<div <?php echo $this->get_render_attribute_string( 'button-wrap' ); ?>>
-				<a <?php echo $this->get_render_attribute_string( 'button' ); ?>>
+			<div <?php $this->print_render_attribute_string( 'button-wrap' ); ?>>
+				<a <?php $this->print_render_attribute_string( 'button' ); ?>>
 					<?php if ( ! empty( $settings['icon'] ) && 'left' == $settings['icon_align'] ) { ?>
-						<span <?php echo $this->get_render_attribute_string( 'icon-align' ); ?>>
+						<span <?php $this->print_render_attribute_string( 'icon-align' ); ?>>
 							<?php \Elementor\Icons_Manager::render_icon( $settings['icon'], array( 'aria-hidden' => 'true' ) ); ?>
 						</span>
 						<?php
 					}
 					?>
 
-					<span <?php echo $this->get_render_attribute_string( 'button-text' ); ?>><?php echo esc_attr( $settings['text'] ); ?></span>
+					<span <?php $this->print_render_attribute_string( 'button-text' ); ?>><?php echo esc_html( $settings['text'] ); ?></span>
 
 					<?php if ( ! empty( $settings['icon'] ) && 'right' == $settings['icon_align'] ) { ?>
-						<span <?php echo $this->get_render_attribute_string( 'icon-align' ); ?>>
+						<span <?php $this->print_render_attribute_string( 'icon-align' ); ?>>
 							<?php \Elementor\Icons_Manager::render_icon( $settings['icon'], array( 'aria-hidden' => 'true' ) ); ?>
 						</span>
 						<?php
@@ -555,9 +555,9 @@ class Woo_Add_To_Cart extends Base_Widget {
 			);
 			?>
 
-			<div <?php echo $this->get_render_attribute_string( 'button-wrap' ); ?>>
-				<a <?php echo $this->get_render_attribute_string( 'button' ); ?>>
-					<span <?php echo $this->get_render_attribute_string( 'button-text' ); ?>><?php echo __( 'Please select a product', 'hester-core' ); ?></span>
+			<div <?php $this->print_render_attribute_string( 'button-wrap' ); ?>>
+				<a <?php $this->print_render_attribute_string( 'button' ); ?>>
+					<span <?php $this->print_render_attribute_string( 'button-text' ); ?>><?php esc_html_e( 'Please select a product', 'hester-core' ); ?></span>
 				</a>
 			</div>
 

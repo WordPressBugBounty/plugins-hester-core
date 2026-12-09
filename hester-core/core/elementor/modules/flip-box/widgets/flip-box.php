@@ -1251,13 +1251,13 @@ class FlipBox extends Base_Widget {
 							&& ! empty( $settings['image']['url'] ) ) {
 							?>
 							<div class="hester-flip-box-image">
-								<?php echo Group_Control_Image_Size::get_attachment_image_html( $settings ); ?>
+								<?php Group_Control_Image_Size::print_attachment_image_html( $settings ); ?>
 							</div>
 							<?php
 						} elseif ( 'icon' === $settings['graphic_element']
 							&& ! empty( $settings['icon'] ) ) {
 							?>
-							<div <?php echo $this->get_render_attribute_string( 'icon-wrap' ); ?>>
+							<div <?php $this->print_render_attribute_string( 'icon-wrap' ); ?>>
 								<div class="elementor-icon">
 									<?php \Elementor\Icons_Manager::render_icon( $settings['icon'], array( 'aria-hidden' => 'true' ) ); ?>
 								</div>
@@ -1268,7 +1268,7 @@ class FlipBox extends Base_Widget {
 						if ( ! empty( $settings['front_title_text'] ) ) {
 							?>
 							<h3 class="hester-flip-box-layer-title">
-								<?php echo $this->parse_text_editor( $settings['front_title_text'] ); ?>
+								<?php echo wp_kses_post( $this->parse_text_editor( $settings['front_title_text'] ) ); ?>
 							</h3>
 							<?php
 						}
@@ -1276,7 +1276,7 @@ class FlipBox extends Base_Widget {
 						if ( ! empty( $settings['front_description_text'] ) ) {
 							?>
 							<div class="hester-flip-box-layer-desc">
-								<?php echo $this->parse_text_editor( $settings['front_description_text'] ); ?>
+								<?php echo wp_kses_post( $this->parse_text_editor( $settings['front_description_text'] ) ); ?>
 							</div>
 							<?php
 						}
@@ -1285,14 +1285,14 @@ class FlipBox extends Base_Widget {
 				</div>
 			</div>
 
-			<<?php echo esc_attr( $wrap_tag ); ?> <?php echo $this->get_render_attribute_string( 'wrap' ); ?>>
+			<<?php echo esc_attr( $wrap_tag ); ?> <?php $this->print_render_attribute_string( 'wrap' ); ?>>
 				<div class="hester-flip-box-layer-overlay">
 					<div class="hester-flip-box-layer-inner">
 						<?php
 						if ( ! empty( $settings['back_title_text'] ) ) {
 							?>
 							<h3 class="hester-flip-box-layer-title">
-								<?php echo $this->parse_text_editor( $settings['back_title_text'] ); ?>
+								<?php echo wp_kses_post( $this->parse_text_editor( $settings['back_title_text'] ) ); ?>
 							</h3>
 							<?php
 						}
@@ -1300,15 +1300,15 @@ class FlipBox extends Base_Widget {
 						if ( ! empty( $settings['back_description_text'] ) ) {
 							?>
 							<div class="hester-flip-box-layer-desc">
-								<?php echo $this->parse_text_editor( $settings['back_description_text'] ); ?>
+								<?php echo wp_kses_post( $this->parse_text_editor( $settings['back_description_text'] ) ); ?>
 							</div>
 							<?php
 						}
 
 						if ( ! empty( $settings['button_text'] ) ) {
 							?>
-							<<?php echo esc_attr( $button_tag ); ?> <?php echo $this->get_render_attribute_string( 'button' ); ?>>
-								<?php echo $this->parse_text_editor( $settings['button_text'] ); ?>
+							<<?php echo esc_attr( $button_tag ); ?> <?php $this->print_render_attribute_string( 'button' ); ?>>
+								<?php echo wp_kses_post( $this->parse_text_editor( $settings['button_text'] ) ); ?>
 							</<?php echo esc_attr( $button_tag ); ?>>
 							<?php
 						}

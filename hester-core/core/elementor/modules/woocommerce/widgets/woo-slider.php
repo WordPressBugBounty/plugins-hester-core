@@ -1088,10 +1088,10 @@ class Woo_Slider extends Base_Widget {
 			'hide_empty' => false,
 		);
 
-		$product_categories = get_terms( 'product_cat', $cat_args );
+		$product_categories = get_terms( array_merge( array( 'taxonomy' => 'product_cat' ), $cat_args ) );
 
-		if ( ! empty( $product_categories ) ) {
-			foreach ( $product_categories as $key => $category ) {
+		if ( ! empty( $product_categories ) && ! is_wp_error( $product_categories ) ) {
+			foreach ( $product_categories as $category ) {
 				$product_cat[ $category->slug ] = $category->name;
 			}
 		}
@@ -1109,10 +1109,10 @@ class Woo_Slider extends Base_Widget {
 			'hide_empty' => false,
 		);
 
-		$product_tag = get_terms( 'product_tag', $tag_args );
+		$tags = get_terms( array_merge( array( 'taxonomy' => 'product_tag' ), $tag_args ) );
 
-		if ( ! empty( $product_tag ) ) {
-			foreach ( $product_tag as $key => $tag ) {
+		if ( ! empty( $tags ) && ! is_wp_error( $tags ) ) {
+			foreach ( $tags as $tag ) {
 				$product_tag[ $tag->slug ] = $tag->name;
 			}
 		}
@@ -1273,7 +1273,9 @@ class Woo_Slider extends Base_Widget {
 		$this->add_render_attribute( 'carousel', 'class', 'columns-' . esc_attr( $woocommerce_loop['columns'] ) );
 		$this->add_render_attribute( 'carousel', 'data-settings', wp_json_encode( $swiper_options ) );
 
-		echo '<div ' . $this->get_render_attribute_string( 'carousel' ) . '>';
+		echo '<div ';
+		$this->print_render_attribute_string( 'carousel' );
+		echo '>';
 
 			// Swiper wrapper
 			echo '<div class="swiper">';
@@ -1294,7 +1296,7 @@ class Woo_Slider extends Base_Widget {
 			$loop_start = preg_replace( '/<ul\b/i', '<ul class="products swiper-wrapper"', $loop_start, 1 );
 		}
 
-				echo $loop_start;
+		echo $loop_start; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce's loop-start template.
 
 		while ( $query->have_posts() ) :
 			$query->the_post();

@@ -123,12 +123,12 @@ class Hester_Core_Posts_List_Widget extends WP_Widget {
 					$category_icon = hester()->icons->get_svg( 'bookmark' );
 					wp_kses( $category_icon, hester_get_allowed_html_tags( 'svg' ) )*/
 					$hester_entry_meta_category = $theme_name . '_entry_meta_category';
-					echo '<div class="hester-posts-list-widget-categories">' . $hester_entry_meta_category( ', ', true, true ) . '</div>';
+					echo '<div class="hester-posts-list-widget-categories">' . wp_kses_post( $hester_entry_meta_category( ', ', true, true ) ) . '</div>';
 				}
 
 				echo '<div class="hester-posts-list-widget-title">';
 
-				echo '<a href="' . esc_url( get_permalink() ) . '" title="' . esc_attr( get_the_title() ) . '">' . wp_trim_words( wp_kses_post( get_the_title() ), 10, '&hellip;' ) . '</a>';
+				echo '<a href="' . esc_url( get_permalink() ) . '" title="' . esc_attr( get_the_title() ) . '">' . esc_html( wp_trim_words( get_the_title(), 10, '&hellip;' ) ) . '</a>';
 
 				echo '</div>';
 
@@ -217,18 +217,18 @@ class Hester_Core_Posts_List_Widget extends WP_Widget {
 
 			<p>
 				<input class="checkbox" type="checkbox" id="<?php echo esc_attr( $this->get_field_id( 'show_thumb' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'show_thumb' ) ); ?>" <?php checked( $instance['show_thumb'], true ); ?>>
-				<label for="<?php echo esc_attr( $this->get_field_id( 'show_thumb' ) ); ?>"><?php echo esc_html_x( 'Display thumbnail', 'hester-core' ); ?></label>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'show_thumb' ) ); ?>"><?php echo esc_html__( 'Display thumbnail', 'hester-core' ); ?></label>
 				<br/>
 				<input class="checkbox" type="checkbox" id="<?php echo esc_attr( $this->get_field_id( 'show_date' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'show_date' ) ); ?>" <?php checked( $instance['show_date'], true ); ?>>
-				<label for="<?php echo esc_attr( $this->get_field_id( 'show_date' ) ); ?>"><?php echo esc_html_x( 'Display post date', 'hester-core' ); ?></label>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'show_date' ) ); ?>"><?php echo esc_html__( 'Display post date', 'hester-core' ); ?></label>
 				<br/>
 				<input class="checkbox" type="checkbox" id="<?php echo esc_attr( $this->get_field_id( 'show_category' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'show_category' ) ); ?>" <?php checked( $instance['show_category'], true ); ?>>
-				<label for="<?php echo esc_attr( $this->get_field_id( 'show_category' ) ); ?>"><?php echo esc_html_x( 'Display post categories', 'hester-core' ); ?></label>
+				<label for="<?php echo esc_attr( $this->get_field_id( 'show_category' ) ); ?>"><?php echo esc_html__( 'Display post categories', 'hester-core' ); ?></label>
 			</p>
 
 			<p>
-				<label for="<?php echo esc_attr( $this->get_field_id( 'orderby' ) ); ?>"><?php echo esc_html_x( 'Sort by:', 'hester-core' ); ?></label>
-				<select id="<?php echo $this->get_field_id( 'orderby' ); ?>" name="<?php echo $this->get_field_name( 'orderby' ); ?>">
+				<label for="<?php echo esc_attr( $this->get_field_id( 'orderby' ) ); ?>"><?php echo esc_html__( 'Sort by:', 'hester-core' ); ?></label>
+				<select id="<?php echo esc_attr( $this->get_field_id( 'orderby' ) ); ?>" name="<?php echo esc_attr( $this->get_field_name( 'orderby' ) ); ?>">
 					<option value="date" <?php selected( $instance['orderby'], 'date' ); ?>><?php echo esc_html_x( 'Date (Latest posts)', 'Widget', 'hester-core' ); ?></option>
 					<option value="modified" <?php selected( $instance['orderby'], 'modified' ); ?>><?php echo esc_html_x( 'Modified (Recently updated)', 'Widget', 'hester-core' ); ?></option>
 					<option value="comment_count" <?php selected( $instance['orderby'], 'comment_count' ); ?>><?php echo esc_html_x( 'Comment count (Most popular)', 'Widget', 'hester-core' ); ?></option>

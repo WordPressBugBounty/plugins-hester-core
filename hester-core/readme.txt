@@ -3,8 +3,8 @@ Contributors: peregrinethemes
 Tags: demos, elementor, widgets, woocommerce
 Requires at least: 5.9
 Requires PHP: 7.4
-Tested up to: 7.0
-Stable tag: 1.1.9
+Tested up to: 7.2
+Stable tag: 1.2.0
 License: GNU General Public License v2.0 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Plugin Name: Hester Core
@@ -72,6 +72,18 @@ Hester Core is a companion plugin for the [Peregrine Themes](https://peregrine-t
 Hester Core adds 13 powerful Elementor widgets for the page builder, including Slides, Posts Grid, Pricing Tables, WooCommerce widgets (Products, Categories, Add to Cart, Carousel), and more. All widgets are fully customizable with advanced styling controls.
 
 == Changelog ==
+
+= 1.2.0 =
+* Import demo media in batches, so large demos don't time out.
+* Point imported demo links, images and fonts at your site instead of the demo server.
+* Fix demo menus, mega menus, contact and newsletter forms, Additional CSS, WooCommerce pages and SVG images after import.
+* Fix the WP-CLI demo import.
+* Fix a warning in the demo library for demos without plugins.
+* Remove the unused php-toolkit library.
+* Escape all output, fix translations and only let the demo import run its own steps.
+* Updated the "Upgrade to pro" button in the demo library to use a larger button style for better visibility.
+* Refined the welcome notice styling for improved aesthetics and usability, including adjustments to margins, padding, and text styles.
+* Removed the dismiss button from the welcome notice to streamline the user experience.
 
 = 1.1.9 =
 * Added SVG sanitizer library by https://github.com/darylldoyle/svg-sanitizer for sanitizing SVG images when uploaded.

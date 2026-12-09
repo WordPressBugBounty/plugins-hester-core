@@ -76,10 +76,10 @@ if ( ! function_exists( 'hester_section_slider' ) ) {
 						}
 						?>
 							<div id="hester-home-slide-<?php echo esc_attr( $index ); ?>" class="swiper-slide">
-								<div class="starter__slider-wrapper is-overlay-inherit text-md-<?php esc_attr_e( $slide->alignment ); ?> text-center" <?php echo wp_kses_post( $style_wrapper['bg'] ); ?>>
+								<div class="starter__slider-wrapper is-overlay-inherit text-md-<?php echo esc_attr( $slide->alignment ); ?> text-center" <?php echo wp_kses_post( $style_wrapper['bg'] ); ?>>
 								<?php if ( $slide->image['url'] != '' ) : ?>
 										<div class="starter__slider-image">
-											<img src="<?php echo esc_url_raw( $slide->image['url'] ); ?>" class="swiper-lazy" alt="<?php esc_attr_e( $slide->title ); ?>" />
+											<img src="<?php echo esc_url_raw( $slide->image['url'] ); ?>" class="swiper-lazy" alt="<?php echo esc_attr( $slide->title ); ?>" />
 										</div>
 									<?php endif; ?>
 									<div class="starter__slider-fluid" <?php echo wp_kses_post( $style_wrapper['fluid'] ); ?>>

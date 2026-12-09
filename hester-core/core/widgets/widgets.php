@@ -167,10 +167,10 @@ function hester_core_print_widget_templates() {
 
 				<p>
 					<input type="checkbox" id="{{data.name}}[{{data.index}}][separator]" name="{{data.name}}[{{data.index}}][separator]" />
-					<label for="{{data.name}}[{{data.index}}][separator]"><?php _ex( 'Add bottom separator', 'Widget', 'hester-core' ); ?></label>
+					<label for="{{data.name}}[{{data.index}}][separator]"><?php echo esc_html_x( 'Add bottom separator', 'Widget', 'hester-core' ); ?></label>
 				</p>
 
-				<button type="button" class="remove-repeatable-item button-link button-link-delete"><?php _ex( 'Remove', 'Widget', 'hester-core' ); ?></button>
+				<button type="button" class="remove-repeatable-item button-link button-link-delete"><?php echo esc_html_x( 'Remove', 'Widget', 'hester-core' ); ?></button>
 			</div>
 		</div>
 	</script>

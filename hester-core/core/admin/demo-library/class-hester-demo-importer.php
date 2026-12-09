@@ -113,9 +113,27 @@ final class Hester_Demo_Importer {
 			wp_send_json_error( esc_html__( 'Import step not specified.', 'hester-core' ), 'import_error' );
 		}
 
-		if ( ! method_exists( $this, $import_step ) ) {
+		// Only the import steps can be called, not any method of this class.
+		$import_steps = array(
+			'import_started',
+			'activate_plugin',
+			'import_customizer',
+			'import_wpforms',
+			'import_attachments',
+			'import_content',
+			'import_widgets',
+			'import_options',
+			'import_completed',
+		);
+
+		if ( ! in_array( $import_step, $import_steps, true ) ) {
 			/* translators: %s is import step. */
-			wp_send_json_error( sprintf( esc_html__( 'Missing import step function: %s', 'hester-core' ), $import_step ), 'import_error' );
+			wp_send_json_error( sprintf( esc_html__( 'Missing import step function: %s', 'hester-core' ), esc_html( $import_step ) ), 'import_error' );
+		}
+
+		// On multisite a site admin can manage options but not plugins.
+		if ( 'activate_plugin' === $import_step && ! current_user_can( 'activate_plugins' ) ) {
+			wp_send_json_error( esc_html__( 'You do not have permission to activate plugins.', 'hester-core' ), 'import_error' );
 		}
 
 		// Setup demo import data.
@@ -138,8 +156,8 @@ final class Hester_Demo_Importer {
 			wp_send_json_error( $response->get_error_message(), $response->get_error_code() );
 		}
 
-		// Finished step.
-		wp_send_json_success();
+		// Finished step, with its progress if it runs in batches.
+		wp_send_json_success( is_array( $response ) ? $response : null );
 	}
 
 	/**
@@ -186,6 +204,8 @@ final class Hester_Demo_Importer {
 	 * @since 1.0.0
 	 */
 	public function import_started() {
+		delete_option( 'hester_core_import_media' );
+
 		do_action( 'hester_core_demo_import_start' );
 	}
 
@@ -195,7 +215,67 @@ final class Hester_Demo_Importer {
 	 * @since 1.0.0
 	 */
 	public function import_completed() {
+
+		/** This filter is documented in core/admin/demo-library/class-hester-demo-importer.php */
+		$seconds = (float) apply_filters( 'hester_core_import_media_seconds', 15 );
+
+		// Files the demo links to but the import did not download are fetched
+		// here, in batches like the media: ask to be called again.
+		if ( ! $this->rewrite_demo_urls( $seconds ) ) {
+			return array( 'remaining' => 1 );
+		}
+
 		do_action( 'hester_core_demo_import_end' );
+	}
+
+	/**
+	 * Point the demo's links and images at this site, so its visitors don't
+	 * load files from the demo server or follow links to the demo.
+	 *
+	 * @since 1.2.0
+	 * @param float $seconds Time to spend fetching files, 0 for no limit.
+	 * @return bool False if files are left to fetch: call again.
+	 */
+	public function rewrite_demo_urls( $seconds = 0 ) {
+
+		if ( ! function_exists( 'hester_demo_library' ) ) {
+			return true;
+		}
+
+		$demo_url = '';
+		$all_urls = array();
+
+		foreach ( (array) hester_demo_library()->get_templates() as $template ) {
+			if ( empty( $template['url'] ) ) {
+				continue;
+			}
+			$all_urls[] = $template['url'];
+			if ( isset( $template['slug'] ) && $template['slug'] === $this->demo_id ) {
+				$demo_url = $template['url'];
+			}
+		}
+
+		/**
+		 * Filters the demo site URL whose links and images are rewritten
+		 * to this site after an import. Return an empty string to skip.
+		 *
+		 * @since 1.2.0
+		 * @param string $demo_url Demo site URL.
+		 * @param string $demo_id  Demo ID.
+		 */
+		$demo_url = apply_filters( 'hester_core_demo_url', $demo_url, $this->demo_id );
+
+		if ( empty( $demo_url ) ) {
+			return true;
+		}
+
+		require_once plugin_dir_path( __FILE__ ) . 'class-hester-demo-url-rewriter.php';
+
+		$rewriter = new Hester_Demo_URL_Rewriter( $demo_url, $seconds );
+		$rewriter->add_network_sites( $all_urls );
+		$rewriter->run();
+
+		return $rewriter->is_complete();
 	}
 
 	/**
@@ -372,13 +452,69 @@ final class Hester_Demo_Importer {
 	}
 
 	/**
-	 * Import XML.
+	 * Import the demo's media in batches, before its content.
 	 *
-	 * @since 1.0.0
-	 * @param string $xml_file          Path to XML file.
-	 * @param bool   $fetch_attachments Download attachments.
+	 * Downloading and resizing a demo's images can take minutes, longer than
+	 * most hosts let one request run. Each call imports media for a few
+	 * seconds and returns its progress; the demo library calls it again
+	 * until nothing remains, then imports the content.
+	 *
+	 * @since 1.2.0
+	 * @return array|WP_Error Progress: imported, total and remaining counts.
 	 */
-	public function process_import_content( $xml_file, $fetch_attachments = false ) {
+	public function import_attachments() {
+
+		$filename = 'content.xml';
+		$content  = $this->get_import_file_contents( $filename, true );
+
+		if ( is_wp_error( $content ) ) {
+			return $content;
+		}
+
+		$loaded = $this->load_wp_importer();
+
+		if ( is_wp_error( $loaded ) ) {
+			return $loaded;
+		}
+
+		$state = get_option( 'hester_core_import_media' );
+
+		if ( ! is_array( $state ) || ! isset( $state['demo'] ) || $state['demo'] !== $this->demo_id ) {
+			$state = array();
+		}
+
+		/**
+		 * Filters how long one request of the media import may run, in seconds.
+		 *
+		 * @since 1.2.0
+		 * @param float $seconds Seconds.
+		 */
+		$seconds = (float) apply_filters( 'hester_core_import_media_seconds', 15 );
+
+		$importer                    = new Hester_Core_WP_Import();
+		$importer->fetch_attachments = true;
+
+		ob_start();
+		$state = $importer->import_attachments( $this->demo_upload_path . $filename, $seconds, $state );
+		ob_end_clean();
+
+		$state['demo'] = $this->demo_id;
+		update_option( 'hester_core_import_media', $state, false );
+
+		return array(
+			'imported'  => $state['imported'],
+			'total'     => $state['total'],
+			'remaining' => $state['remaining'],
+		);
+	}
+
+	/**
+	 * Load the WordPress importer classes.
+	 *
+	 * @since 1.2.0
+	 * @return true|WP_Error
+	 */
+	private function load_wp_importer() {
 
 		// Make sure importers constant is defined.
 		if ( ! defined( 'WP_LOAD_IMPORTERS' ) ) {
@@ -388,15 +524,13 @@ final class Hester_Demo_Importer {
 		// Import file location.
 		$import_file = ABSPATH . 'wp-admin/includes/import.php';
 
-		// Include import file.
 		if ( ! file_exists( $import_file ) ) {
-			return;
+			return new WP_Error( 'xml_import_error', __( 'Can not retrieve import.php', 'hester-core' ) );
 		}
 
 		// Include import file.
 		require_once $import_file;
 
-		// Define error var.
 		$importer_error = false;
 
 		if ( ! class_exists( 'WP_Importer' ) ) {
@@ -420,11 +554,25 @@ final class Hester_Demo_Importer {
 			}
 		}
 
+		return $importer_error ? new WP_Error( 'xml_import_error', $importer_error ) : true;
+	}
+
+	/**
+	 * Import XML.
+	 *
+	 * @since 1.0.0
+	 * @param string $xml_file          Path to XML file.
+	 * @param bool   $fetch_attachments Download attachments.
+	 */
+	public function process_import_content( $xml_file, $fetch_attachments = false ) {
+
+		$loaded = $this->load_wp_importer();
+
 		$result = false;
 
 		// Display error.
-		if ( $importer_error ) {
-			return new WP_Error( 'xml_import_error', $importer_error );
+		if ( is_wp_error( $loaded ) ) {
+			return $loaded;
 		} else {
 
 			// No error, lets import things...
@@ -437,9 +585,18 @@ final class Hester_Demo_Importer {
 
 				$importer->fetch_attachments = $fetch_attachments;
 
+				// Media imported in batches before: point its URLs in the
+				// content at the local files too.
+				$media = get_option( 'hester_core_import_media' );
+				if ( is_array( $media ) && isset( $media['demo'], $media['url_remap'] ) && $media['demo'] === $this->demo_id ) {
+					$importer->url_remap = (array) $media['url_remap'];
+				}
+
 				ob_start();
 				$importer->import( $xml_file );
 				$result = ob_get_clean();
+
+				delete_option( 'hester_core_import_media' );
 			}
 		}
 
@@ -681,6 +838,11 @@ final class Hester_Demo_Importer {
 
 		$content = $this->get_remote_file_content( $from );
 
+		// Pass on the reason the download failed, such as a 404.
+		if ( is_wp_error( $content ) ) {
+			return $content;
+		}
+
 		if ( ! empty( $content ) ) {
 
 			// Gives us access to the download_url() and wp_handle_sideload() functions.
@@ -784,12 +946,14 @@ final class Hester_Demo_Importer {
 
 		$plugin = array();
 
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- Checked in import_demo_step(), the only caller.
 		if ( isset( $_POST['plugin'], $_POST['plugin']['name'], $_POST['plugin']['slug'] ) ) {
 			$plugin = array(
 				'name' => sanitize_text_field( wp_unslash( $_POST['plugin']['name'] ) ),
 				'slug' => sanitize_text_field( wp_unslash( $_POST['plugin']['slug'] ) ),
 			);
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		// Validate plugin data.
 		if ( empty( $plugin ) || ! is_array( $plugin ) || ! isset( $plugin['slug'] ) || ! isset( $plugin['name'] ) ) {
@@ -856,7 +1020,7 @@ final class Hester_Demo_Importer {
 
 				// If error storing permanently, unlink.
 				if ( is_wp_error( $id ) ) {
-					unlink( $file_array['tmp_name'] );
+					wp_delete_file( $file_array['tmp_name'] );
 					return $id;
 				}
 
@@ -865,8 +1029,9 @@ final class Hester_Demo_Importer {
 				$data->attachment_id = $id;
 				$data->url           = wp_get_attachment_url( $id );
 				$data->thumbnail_url = wp_get_attachment_thumb_url( $id );
-				$data->height        = $meta['height'];
-				$data->width         = $meta['width'];
+				// SVGs and other files have no dimensions in their metadata.
+				$data->height        = isset( $meta['height'] ) ? $meta['height'] : '';
+				$data->width         = isset( $meta['width'] ) ? $meta['width'] : '';
 			}
 		}
 
@@ -936,9 +1101,13 @@ final class Hester_Demo_Importer {
 
 		if ( ! empty( $imported_ids ) ) {
 			// Replace ID's.
+			// Match the whole ID wherever it is among the attributes: the
+			// block can list clientId before formId, and ID 52 is not 523.
 			foreach ( $imported_ids as $old_id => $new_id ) {
-				$post['post_content'] = str_replace( '[wpforms id="' . $old_id, '[wpforms id="' . $new_id, $post['post_content'] );
-				$post['post_content'] = str_replace( '<!-- wp:wpforms/form-selector {"formId":"' . $old_id, '<!-- wp:wpforms/form-selector {"formId":"' . $new_id, $post['post_content'] );
+				$old_id = preg_quote( (string) $old_id, '/' );
+
+				$post['post_content'] = preg_replace( '/(\[wpforms\b[^\]]*?\bid=["\']?)' . $old_id . '(?=["\'\s\]])/', '${1}' . $new_id, $post['post_content'] );
+				$post['post_content'] = preg_replace( '/(<!-- wp:wpforms\/form-selector \{[^>]*?"formId":")' . $old_id . '"/', '${1}' . $new_id . '"', $post['post_content'] );
 			}
 		}
 

@@ -28,10 +28,6 @@ define( 'IMPORT_DEBUG', false );
 // Load Importer API
 require_once ABSPATH . 'wp-admin/includes/import.php';
 
-if ( ! class_exists( 'WordPress\XML\XMLProcessor' ) ) {
- 	require_once __DIR__ . '/php-toolkit/load.php';
-}
-
 if ( ! class_exists( 'WP_Importer' ) ) {
 	$class_wp_importer = ABSPATH . 'wp-admin/includes/class-wp-importer.php';
 	if ( file_exists( $class_wp_importer ) )
@@ -40,9 +36,6 @@ if ( ! class_exists( 'WP_Importer' ) ) {
 
 // include WXR file parsers
 require dirname( __FILE__ ) . '/class-parsers.php';
-
-use WordPress\DataLiberation\URL\WPURL;
-use function WordPress\DataLiberation\URL\wp_rewrite_urls;
 
 /**
  * WordPress Importer class for managing the import process of a WXR file
@@ -64,8 +57,6 @@ class Hester_Core_WP_Import extends WP_Importer {
 	public $categories = array();
 	public $tags       = array();
 	public $base_url   = '';
-	public $base_url_parsed = null;
- 	public $site_url_parsed = null;
 
 	// mappings from old information to new
 	public $processed_authors    = array();
@@ -114,7 +105,7 @@ class Hester_Core_WP_Import extends WP_Importer {
 				$this->id                = (int) $_POST['import_id'];
 				$file                    = get_attached_file( $this->id );
 				set_time_limit( 0 );
-				 $this->import( $file, array( 'rewrite_urls' => '1' === $_POST['rewrite_urls'] ) );
+				$this->import( $file );
 				break;
 		}
 
@@ -125,47 +116,16 @@ class Hester_Core_WP_Import extends WP_Importer {
 	 * The main controller for the actual import stage.
 	 *
 	 * @param string $file Path to the WXR file for importing
-	 * @param array  $options Options to control import behavior. Supported:
-	 * 					 	- 'rewrite_urls' (bool) Enable rewriting URLs in post content/excerpt.
+	 * @param array  $options Options to control import behavior, filtered by `wp_import_options`.
 	 */
 	public function import( $file, $options = array() ) {
 
-		$options = wp_parse_args(
- 	        $options,
- 	        array(
- 	            'rewrite_urls' => false,
- 	        )
- 	    );
- 	    $this->options = apply_filters( 'wp_import_options', $options );
+		$this->options = apply_filters( 'wp_import_options', $options );
 
 		add_filter( 'import_post_meta_key', array( $this, 'is_valid_meta_key' ) );
  	    add_filter( 'http_request_timeout', array( &$this, 'bump_request_timeout' ) );
  	   
  	    $this->import_start( $file );
- 	    /**
- 	     * If URL rewriting was requested but the WP version is too old, report
- 	     * an error and disable it.
- 	     *
- 	     * More context:
- 	     * WordPress 6.7 introduced WP_HTML_Tag_Processor::set_modifiable_text
- 	     * required for wp_rewrite_urls to work. We could also offer a graceful
- 	     * downgrade and support versions down to WordPress 6.5 where the required
- 	     * WP_HTML_Tag_Processor::get_token_type() method was introduced.
- 	     *
- 	     * Alternatively, it might be possible to just rely on the HTML Processor
- 	     * polyfill shipped with this plugin and make URL rewriting work in any
- 	     * WordPress version.
- 	     */
- 	    if ( $this->options['rewrite_urls'] && version_compare( get_bloginfo( 'version' ), '6.7', '<' ) ) {
- 	        echo '<div class="error"><p><strong>' . __( 'URL rewriting requires WordPress 6.7 or newer. The import will continue without rewriting URLs.', 'wordpress-importer' ) . '</strong></p></div>';
- 	        $this->options['rewrite_urls'] = false;
- 	    }
-
-		 // URL rewriting is only possible when we have the previous site base URL
- 	    if ( $this->options['rewrite_urls'] && ! $this->base_url_parsed ) {
- 	        $this->options['rewrite_urls'] = false;
- 	    }
-
 		$this->get_author_mapping();
 
 		wp_suspend_cache_invalidation( true );
@@ -179,8 +139,80 @@ class Hester_Core_WP_Import extends WP_Importer {
 		$this->backfill_parents();
 		$this->backfill_attachment_urls();
 		$this->remap_featured_images();
+		$this->remap_form_ids();
+		$this->use_imported_custom_css();
 
 		$this->import_end();
+	}
+
+	/**
+	 * Import the next attachments of a WXR file until a time budget is used.
+	 *
+	 * A demo's media can take minutes to download and resize, longer than
+	 * most hosts let one request run, so the demo importer calls this in a
+	 * series of requests before it imports the rest of the content. What was
+	 * done is kept between calls in the given state.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @param string $file    Path to the WXR file.
+	 * @param float  $seconds Time budget, in seconds. At least one attachment is imported.
+	 * @param array  $state   State from the last call: tried (WXR IDs) and url_remap.
+	 * @return array State, with imported, total and remaining counts added.
+	 */
+	public function import_attachments( $file, $seconds, $state = array() ) {
+		$start = microtime( true );
+		$state = wp_parse_args(
+			$state,
+			array(
+				'tried'     => array(),
+				'url_remap' => array(),
+			)
+		);
+
+		add_filter( 'import_post_meta_key', array( $this, 'is_valid_meta_key' ) );
+		add_filter( 'http_request_timeout', array( &$this, 'bump_request_timeout' ) );
+
+		$this->import_start( $file );
+		$this->get_author_mapping();
+		$this->url_remap = (array) $state['url_remap'];
+
+		$attachments = array();
+		foreach ( $this->posts as $post ) {
+			if ( 'attachment' === $post['post_type'] ) {
+				$attachments[] = $post;
+			}
+		}
+
+		$tried = array_flip( array_map( 'intval', (array) $state['tried'] ) );
+		$count = 0;
+
+		foreach ( $attachments as $post ) {
+			if ( isset( $tried[ intval( $post['post_id'] ) ] ) ) {
+				continue;
+			}
+			if ( $count && microtime( true ) - $start > $seconds ) {
+				break;
+			}
+
+			// A failed download is not tried again in this import.
+			$tried[ intval( $post['post_id'] ) ] = true;
+
+			$this->posts = array( $post );
+			$this->process_posts();
+			++$count;
+		}
+
+		wp_defer_term_counting( false );
+		wp_defer_comment_counting( false );
+
+		return array(
+			'tried'     => array_keys( $tried ),
+			'url_remap' => $this->url_remap,
+			'imported'  => count( $tried ),
+			'total'     => count( $attachments ),
+			'remaining' => count( $attachments ) - count( $tried ),
+		);
 	}
 
 	/**
@@ -215,28 +247,6 @@ class Hester_Core_WP_Import extends WP_Importer {
 		$this->tags       = $import_data['tags'];
 		$this->base_url   = esc_url( $import_data['base_url'] );
 		$this->blog_url   = esc_url( $import_data['blog_url'] );
-
-		/**
- 	    * Add trailing slash to base URL and site URL. Without the trailing slashes,
- 	    * the WHATWG URL spec tells us compare the parent pathname. For example:
- 	    *
- 	    * > is_child_url_of("https://example.com/path", "https://example.com/path-2")
- 	    * true
- 	    *
- 	    * The example above actually ignores the `/path` and `/path-2` parts and only
- 	    * compares the `example.com` parts.
- 	    *
- 	    * With the trailing slashes, the result is false:
- 	    *
- 	    * > is_child_url_of("https://example.com/path/", "https://example.com/path-2/")
- 	    * false
- 	    *
- 	    * In this scenario, `/path/` and `/path-2/` are considered in the comparison.
- 	    */
- 	   $base_url_with_trailing_slash = rtrim( $import_data['base_url'], '/' ) . '/';
- 	   $this->base_url_parsed        = WPURL::parse( $base_url_with_trailing_slash );
- 	   $site_url_with_trailing_slash = rtrim( get_site_url(), '/' ) . '/';
- 	   $this->site_url_parsed        = WPURL::parse( $site_url_with_trailing_slash );
 
 		wp_defer_term_counting( true );
 		wp_defer_comment_counting( true );
@@ -351,8 +361,8 @@ class Hester_Core_WP_Import extends WP_Importer {
 	<input type="hidden" name="import_id" value="<?php echo $this->id; ?>" />
 
 <?php if ( ! empty( $this->authors ) ) : ?>
-	<h3><?php _e( 'Assign Authors', 'wordpress-importer' ); ?></h3>
-	<p><?php _e( 'To make it simpler for you to edit and save the imported content, you may want to reassign the author of the imported item to an existing user of this site, such as your primary administrator account.', 'wordpress-importer' ); ?></p>
+	<h3><?php esc_html_e( 'Assign Authors', 'wordpress-importer' ); ?></h3>
+	<p><?php esc_html_e( 'To make it simpler for you to edit and save the imported content, you may want to reassign the author of the imported item to an existing user of this site, such as your primary administrator account.', 'wordpress-importer' ); ?></p>
 <?php if ( $this->allow_create_users() ) : ?>
 	<p><?php printf( __( 'If a new user is created by WordPress, a new password will be randomly generated and the new user&#8217;s role will be set as %s. Manually changing the new user&#8217;s details will be necessary.', 'wordpress-importer' ), esc_html( get_option( 'default_role' ) ) ); ?></p>
 <?php endif; ?>
@@ -364,18 +374,12 @@ class Hester_Core_WP_Import extends WP_Importer {
 <?php endif; ?>
 
 <?php if ( $this->allow_fetch_attachments() ) : ?>
-	<h3><?php _e( 'Import Attachments', 'wordpress-importer' ); ?></h3>
+	<h3><?php esc_html_e( 'Import Attachments', 'wordpress-importer' ); ?></h3>
 	<p>
 		<input type="checkbox" value="1" name="fetch_attachments" id="import-attachments" />
-		<label for="import-attachments"><?php _e( 'Download and import file attachments', 'wordpress-importer' ); ?></label>
+		<label for="import-attachments"><?php esc_html_e( 'Download and import file attachments', 'wordpress-importer' ); ?></label>
 	</p>
 <?php endif; ?>
-
-	<h3><?php _e( 'Content Options', 'wordpress-importer' ); ?></h3>
-		<p>
-		<input type="checkbox" value="1" name="rewrite_urls" id="rewrite-urls" checked="checked" />
-		<label for="rewrite-urls"><?php _e( 'Change all imported URLs that currently link to the previous site so that they now link to this site', 'wordpress-importer' ); ?></label>
-	</p>
 
 	<p class="submit"><input type="submit" class="button" value="<?php esc_attr_e( 'Submit', 'wordpress-importer' ); ?>" /></p>
 </form>
@@ -391,7 +395,7 @@ class Hester_Core_WP_Import extends WP_Importer {
 	 * @param array $author Author information, e.g. login, display name, email
 	 */
 	public function author_select( $n, $author ) {
-		_e( 'Import author:', 'wordpress-importer' );
+		esc_html_e( 'Import author:', 'wordpress-importer' );
 		echo ' <strong>' . esc_html( $author['author_display_name'] );
 		if ( '1.0' != $this->version ) {
 			echo ' (' . esc_html( $author['author_login'] ) . ')';
@@ -406,10 +410,10 @@ class Hester_Core_WP_Import extends WP_Importer {
 		if ( $create_users ) {
 			echo '<label for="user_new_' . $n . '">';
 			if ( '1.0' != $this->version ) {
-				_e( 'or create new user with login name:', 'wordpress-importer' );
+				esc_html_e( 'or create new user with login name:', 'wordpress-importer' );
 				$value = '';
 			} else {
-				_e( 'as a new user:', 'wordpress-importer' );
+				esc_html_e( 'as a new user:', 'wordpress-importer' );
 				$value = esc_attr( sanitize_user( $author['author_login'], true ) );
 			}
 			echo '</label>';
@@ -419,9 +423,9 @@ class Hester_Core_WP_Import extends WP_Importer {
 
 		echo '<label for="imported_authors_' . $n . '">';
 		if ( ! $create_users && '1.0' == $this->version ) {
-			_e( 'assign posts to an existing user:', 'wordpress-importer' );
+			esc_html_e( 'assign posts to an existing user:', 'wordpress-importer' );
 		} else {
-			_e( 'or assign posts to an existing user:', 'wordpress-importer' );
+			esc_html_e( 'or assign posts to an existing user:', 'wordpress-importer' );
 		}
 		echo '</label>';
 
@@ -863,6 +867,12 @@ class Hester_Core_WP_Import extends WP_Importer {
 				$comment_post_id = $post_exists;
 				$post_id         = $post_exists;
 				$this->processed_posts[ intval( $post['post_id'] ) ] = intval( $post_exists );
+
+				// An attachment imported before its post (the demo importer
+				// imports media first): attach it once the post is imported.
+				if ( 'attachment' === $post['post_type'] && ! empty( $post['post_parent'] ) && ! wp_get_post_parent_id( $post_exists ) ) {
+					$this->post_orphans[ intval( $post['post_id'] ) ] = (int) $post['post_parent'];
+				}
 			} else {
 				$post_parent = (int) $post['post_parent'];
 				if ( $post_parent ) {
@@ -902,24 +912,6 @@ class Hester_Core_WP_Import extends WP_Importer {
 					'post_type'      => $post['post_type'],
 					'post_password'  => $post['post_password'],
 				);
-
-				if ( $this->options['rewrite_urls'] ) {
-					$url_mapping              = array(
-						$this->base_url_parsed->toString() => $this->site_url_parsed,
-					);
-					$postdata['post_content'] = wp_rewrite_urls(
-						array(
-							'block_markup' => $postdata['post_content'],
-							'url-mapping'  => $url_mapping,
-						)
-					);
-					$postdata['post_excerpt'] = wp_rewrite_urls(
-						array(
-							'block_markup' => $postdata['post_excerpt'],
-							'url-mapping'  => $url_mapping,
-						)
-					);
-				}
 
 				$original_post_id = $post['post_id'];
 				$postdata         = apply_filters( 'wp_import_post_data_processed', $postdata, $post );
@@ -1065,6 +1057,10 @@ class Hester_Core_WP_Import extends WP_Importer {
 				];
 
 				foreach ( $settings['swatches'] as $term_id => $swatches ) {
+					// Skip a swatch for a term the demo export doesn't include.
+					if ( ! isset( $this->processed_terms[ intval( $term_id ) ] ) ) {
+						continue;
+					}
 					$term_id = $this->processed_terms[ intval( $term_id ) ];
 					$data[ $attribute_slug ]['swatches'][ $term_id ] = array_map( 'sanitize_text_field', $swatches );
 				}
@@ -1073,6 +1069,12 @@ class Hester_Core_WP_Import extends WP_Importer {
 			update_post_meta( $post_id, wp_slash( $key ), wp_slash( $data ) );
 			do_action( 'import_post_meta', $post_id, $key, $data );
 		}else{
+			// Skip a value the post already has: demo exports can repeat the
+			// same meta row, and re-running an import revisits existing posts.
+			if ( in_array( $value, get_post_meta( $post_id, $key ), true ) ) {
+				return;
+			}
+
 			add_post_meta( $post_id, wp_slash( $key ), wp_slash( $value ) );
 			do_action( 'import_post_meta', $post_id, $key, $value );
 		}
@@ -1267,7 +1269,7 @@ class Hester_Core_WP_Import extends WP_Importer {
 
 		// no nav_menu term associated with this menu item
 		if ( ! $menu_slug ) {
-			_e( 'Menu item skipped due to missing menu slug', 'wordpress-importer' );
+			esc_html_e( 'Menu item skipped due to missing menu slug', 'wordpress-importer' );
 			echo '<br />';
 			return;
 		}
@@ -1330,12 +1332,12 @@ class Hester_Core_WP_Import extends WP_Importer {
 
 		$id = wp_update_nav_menu_item( $menu_id, 0, $args );
 		if ( $id && ! is_wp_error( $id ) ) {
-            if(isset($_menu_item_mega)) {
-                update_post_meta($id, '_menu_item_mega', unserialize($_menu_item_mega));
+            if(isset($_menu_item_mega) && false !== ( $_menu_item_mega = $this->maybe_unserialize( $_menu_item_mega ) ) ) {
+                update_post_meta($id, '_menu_item_mega', $_menu_item_mega);
             }
             if(isset($_menu_item_mega_grid)) {
 				
-				$_menu_item_mega_grid = unserialize($_menu_item_mega_grid);
+				$_menu_item_mega_grid = $this->maybe_unserialize( $_menu_item_mega_grid );
 		
 				// Ensure it's an array and has items
 				if (is_array($_menu_item_mega_grid) && isset($_menu_item_mega_grid['items'])) {
@@ -1349,11 +1351,44 @@ class Hester_Core_WP_Import extends WP_Importer {
 					}
 					unset($menu_item); // Break the reference
 				}
-				update_post_meta($id, '_menu_item_mega_grid', $_menu_item_mega_grid);
+				if ( false !== $_menu_item_mega_grid ) {
+					update_post_meta( $id, '_menu_item_mega_grid', $_menu_item_mega_grid );
+				}
             }
-            if(isset($_menu_item_mega_tab)) {
-                update_post_meta($id, '_menu_item_mega_tab', unserialize($_menu_item_mega_tab));
+            if(isset($_menu_item_mega_tab) && false !== ( $_menu_item_mega_tab = $this->maybe_unserialize( $_menu_item_mega_tab ) ) ) {
+                update_post_meta($id, '_menu_item_mega_tab', $_menu_item_mega_tab);
             }
+			// Settings other plugins keep on menu items, such as Blogkick's
+			// mega menu. Saved after wp_update_nav_menu_item(), whose hooks
+			// may have just reset them.
+			foreach ( $item['postmeta'] as $meta ) {
+				$key = apply_filters( 'import_post_meta_key', $meta['key'], $id, $item );
+
+				if ( ! $key || 0 === strpos( $key, '_menu_item_' ) ) {
+					continue;
+				}
+
+				$value = $this->maybe_unserialize( $meta['value'] );
+
+				// The mega menu's category, by its ID in the demo.
+				if ( '_blogkick_mega_category' === $key && isset( $this->processed_terms[ intval( $value ) ] ) ) {
+					$value = $this->processed_terms[ intval( $value ) ];
+				}
+
+				/**
+				 * Filters a menu item setting from the demo, e.g. to map an ID.
+				 *
+				 * @since 1.2.0
+				 * @param mixed                 $value    Value.
+				 * @param string                $key      Meta key.
+				 * @param int                   $id       Menu item ID on this site.
+				 * @param Hester_Core_WP_Import $importer Importer, with the processed_terms and processed_posts ID maps.
+				 */
+				$value = apply_filters( 'hester_core_import_menu_item_meta', $value, $key, $id, $this );
+
+				update_post_meta( $id, wp_slash( $key ), wp_slash( $value ) );
+			}
+
 			$this->processed_menu_items[ intval( $item['post_id'] ) ] = (int) $id;
 		}
 	}
@@ -1534,6 +1569,26 @@ class Hester_Core_WP_Import extends WP_Importer {
 			return new WP_Error( 'import_file_error', __( 'Sorry, this file type is not permitted for security reasons.', 'wordpress-importer' ) );
 		}
 
+		// An SVG can carry scripts: clean it as an upload would be cleaned
+		// (Hester's SVG sanitizer hooks into this filter).
+		if ( 'svg' === strtolower( $ext ) ) {
+			$svg = apply_filters(
+				'wp_handle_upload_prefilter',
+				array(
+					'name'     => $file_name,
+					'type'     => $type,
+					'tmp_name' => $tmp_file_name,
+					'error'    => 0,
+					'size'     => filesize( $tmp_file_name ),
+				)
+			);
+
+			if ( ! empty( $svg['error'] ) ) {
+				@unlink( $tmp_file_name );
+				return new WP_Error( 'import_file_error', is_string( $svg['error'] ) ? $svg['error'] : __( 'Sorry, this file type is not permitted for security reasons.', 'wordpress-importer' ) );
+			}
+		}
+
 		$uploads = wp_upload_dir( $post['upload_date'] );
 		if ( ! ( $uploads && false === $uploads['error'] ) ) {
 			return new WP_Error( 'upload_dir_error', $uploads['error'] );
@@ -1561,64 +1616,6 @@ class Hester_Core_WP_Import extends WP_Importer {
 			'error' => false,
 		);
 
-		/**
-		 * When URL rewriting is enabled, posts such as this one:
-		 *
-		 *     <img src="https://example.com/subpath/wp-content/uploads/2008/06/canola2.jpg" />
-		 *
-		 * Are already stored as:
-		 *
-		 *     <img src="https://example.org/wp-content/uploads/2008/06/canola2.jpg" />
-		 *
-		 * Therefore, we can't just remap the old URL to the new URL here. This substring
-		 * is no longer present in the post:
-		 *
-		 *     https://example.com/subpath/wp-content/uploads/2008/06/canola2.jpg
-		 *
-		 * We need to replace the base URL in the media file URL the same way as we did
-		 * in the post content:
-		 *
-		 *     https://example.org/wp-content/uploads/2008/06/canola2.jpg
-		 *
-		 * Only from there we can remap that URL to the new media files URL:
-		 *
-		 *     https://example.org/wp-content/uploads/canola2.jpg"
-		 *                                            ^ there may be no 2008/06 on the target site.
-		 */
-		if ( $this->options['rewrite_urls'] ) {
-			$url_candidate = WPURL::replace_base_url(
-				$url,
-				array(
-						'old_base_url' => $this->base_url_parsed,
-						'new_base_url' => $this->site_url_parsed,
-				)
-			);
-			if ( false !== $url_candidate ) {
-				$url = (string) $url_candidate;
-			}
-			$guid_candidate = WPURL::replace_base_url(
-				$post['guid'],
-				array(
-						'old_base_url' => $this->base_url_parsed,
-						'new_base_url' => $this->site_url_parsed,
-				)
-			);
-			if ( false !== $guid_candidate ) {
-				$post['guid'] = (string) $guid_candidate;
-			}
-			if ( isset( $headers['x-final-location'] ) ) {
-				$final_location_candidate = WPURL::replace_base_url(
-					$headers['x-final-location'],
-					array(
-							'old_base_url' => $this->base_url_parsed,
-							'new_base_url' => $this->site_url_parsed,
-					)
-				);
-				if ( false !== $final_location_candidate ) {
-					$headers['x-final-location'] = (string) $final_location_candidate;
-				}
-			}
-		}
 		$this->url_remap[ $url ]          = $upload['url'];
 		$this->url_remap[ $post['guid'] ] = $upload['url']; // r13735, really needed?
 		// keep track of the destination if the remote url is redirected somewhere else
@@ -1709,6 +1706,109 @@ class Hester_Core_WP_Import extends WP_Importer {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Point imported pages at the new IDs of the demo's forms.
+	 *
+	 * Contact Form 7 and Mailchimp for WP forms are posts, so a form gets a
+	 * new ID when its demo ID is taken on this site. Shortcodes and page
+	 * builder widgets (Shopwell's Subscribe Box keeps "form":"<id>") would
+	 * still name the demo ID and show nothing.
+	 *
+	 * @since 1.2.0
+	 */
+	public function remap_form_ids() {
+		$form_types = apply_filters( 'hester_core_import_form_post_types', array( 'wpcf7_contact_form', 'mc4wp-form' ) );
+		$map        = array();
+
+		foreach ( $this->processed_posts as $old_id => $new_id ) {
+			if ( (int) $old_id !== (int) $new_id && in_array( get_post_type( $new_id ), $form_types, true ) ) {
+				$map[ (int) $old_id ] = (int) $new_id;
+			}
+		}
+
+		$default_form = (int) get_option( 'mc4wp_default_form_id' );
+		if ( isset( $map[ $default_form ] ) ) {
+			update_option( 'mc4wp_default_form_id', $map[ $default_form ] );
+		}
+
+		if ( empty( $map ) ) {
+			return;
+		}
+
+		// Whole IDs only, so a form 52 doesn't change 523.
+		$ids      = implode( '|', array_keys( $map ) );
+		$patterns = array(
+			// Shortcodes, also inside page builder JSON (id=\"123\").
+			'/(\[(?:contact-form-7|mc4wp_form)\b[^\]]*?\bid=(?:\\\\)?["\']?)(' . $ids . ')(?![\w-])/',
+			// Page builder widget settings.
+			'/("form(?:_id)?":"?)(' . $ids . ')(?=["},])/',
+		);
+		$replace  = function ( $m ) use ( $map ) {
+			return $m[1] . $map[ (int) $m[2] ];
+		};
+
+		foreach ( array_unique( array_values( $this->processed_posts ) ) as $post_id ) {
+			$post = get_post( $post_id );
+			if ( ! $post || in_array( $post->post_type, array( 'attachment', 'nav_menu_item' ), true ) ) {
+				continue;
+			}
+
+			$content = preg_replace_callback( $patterns[0], $replace, $post->post_content );
+			if ( $content !== $post->post_content ) {
+				wp_update_post(
+					array(
+						'ID'           => $post_id,
+						'post_content' => wp_slash( $content ),
+					)
+				);
+			}
+
+			$data = get_post_meta( $post_id, '_elementor_data', true );
+			if ( is_string( $data ) && '' !== $data ) {
+				$new = preg_replace_callback( $patterns, $replace, $data );
+				if ( $new !== $data ) {
+					update_post_meta( $post_id, '_elementor_data', wp_slash( $new ) );
+					delete_post_meta( $post_id, '_elementor_element_cache' );
+				}
+			}
+		}
+	}
+
+	/**
+	 * Use the demo's Additional CSS for the active theme.
+	 *
+	 * The customizer step runs before this one and names the demo's CSS
+	 * post, which doesn't exist yet: the first page that asks for the
+	 * Additional CSS then stores -1 ("none") and stops looking, so the CSS
+	 * imported here would never load.
+	 *
+	 * @since 1.2.0
+	 */
+	public function use_imported_custom_css() {
+		$css_post = null;
+
+		foreach ( array_unique( array_values( $this->processed_posts ) ) as $post_id ) {
+			$post = get_post( $post_id );
+			if ( $post && 'custom_css' === $post->post_type && ( ! $css_post || get_stylesheet() === $post->post_name ) ) {
+				$css_post = $post;
+			}
+		}
+
+		if ( ! $css_post ) {
+			return;
+		}
+
+		if ( get_stylesheet() === $css_post->post_name ) {
+			set_theme_mod( 'custom_css_post_id', $css_post->ID );
+			return;
+		}
+
+		// Exported from another theme, such as a child theme: copy the CSS
+		// into this theme's own Additional CSS.
+		remove_theme_mod( 'custom_css_post_id' );
+		wp_update_custom_css_post( $css_post->post_content );
 	}
 
 	/**
@@ -1922,9 +2022,23 @@ class Hester_Core_WP_Import extends WP_Importer {
 		// Don't attempt to unserialize data that wasn't serialized going in.
 		if ( is_serialized( $data ) ) {
 			// Transform the serialized objects to a stdClass object.
-			$data = preg_replace( '/O:\d+:"[^"]+":/', 'O:8:"stdClass":', $data );
+			$data  = preg_replace( '/O:\d+:"[^"]+":/', 'O:8:"stdClass":', $data );
+			$value = maybe_unserialize( $data );
 
-			return maybe_unserialize( $data );
+			// Exports can lose the \r of \r\n line endings in a value, so
+			// its declared string lengths no longer match: count them again.
+			if ( false === $value && 'b:0;' !== trim( $data ) ) {
+				$fixed = preg_replace_callback(
+					'/s:\d+:"(.*?)";/s',
+					function ( $m ) {
+						return 's:' . strlen( $m[1] ) . ':"' . $m[1] . '";';
+					},
+					$data
+				);
+				$value = maybe_unserialize( $fixed );
+			}
+
+			return $value;
 		}
 
 		return $data;
